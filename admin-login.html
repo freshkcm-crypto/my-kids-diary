@@ -39,18 +39,18 @@
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
 
-  document.getElementById('loginBtn').addEventListener('click', async () => {
-    const email = document.getElementById('emailInput').value.trim();
-    const password = document.getElementById('passwordInput').value;
-    const errorMsg = document.getElementById('errorMsg');
-
-    try {
-      await signInWithEmailAndPassword(auth, email, password);
-      window.location.href = "admin.html";
-    } catch (e) {
-      errorMsg.textContent = "로그인 실패: 이메일 또는 비밀번호를 확인해주세요.";
-    }
-  });
+document.getElementById('loginBtn').addEventListener('click', async () => {
+  const email = document.getElementById('emailInput').value.trim();
+  const password = document.getElementById('passwordInput').value;
+  const errorMsg = document.getElementById('errorMsg');
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    window.location.href = "admin.html";
+  } catch (e) {
+    console.log("오류 코드:", e.code, "메시지:", e.message);
+    errorMsg.textContent = "오류: " + e.code;  // 임시로 실제 오류 코드를 화면에 표시
+  }
+});
 </script>
 </body>
 </html>
