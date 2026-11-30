@@ -4,107 +4,27 @@
 <meta charset="UTF-8">
 <title>우리 아이 일기장</title>
 <style>
-  * { box-sizing: border-box; }
   body {
-    margin: 0;
-    min-height: 100vh;
+    margin: 0; height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
     font-family: "Malgun Gothic", sans-serif;
     background: linear-gradient(135deg, #fef9f0 0%, #f3e9d8 100%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 60px 20px;
+    gap: 24px;
   }
-  .main-title { font-size: 42px; font-weight: bold; color: #5a3b26; margin-bottom: 8px; }
-  .sub-title { font-size: 16px; color: #9a8873; margin-bottom: 60px; }
-  .children-wrap { display: flex; gap: 50px; flex-wrap: wrap; justify-content: center; }
-  .child-card { text-decoration: none; text-align: center; color: #5a3b26; }
-  .avatar-frame {
-    width: 560px;   /* 140px × 4배 */
-    height: 560px;
-    border-radius: 50%;
-    overflow: hidden;
-    border: 5px solid #fff;
-    box-shadow: 0 6px 16px rgba(0,0,0,0.15);
-    background: #ddd;
+  h1 { color: #5a3b26; margin-bottom: 20px; }
+  .btn {
+    padding: 18px 50px; font-size: 18px; border-radius: 10px;
+    border: none; cursor: pointer; text-decoration: none; display: inline-block;
+    text-align: center; width: 220px;
   }
-  .avatar-frame img { width: 100%; height: 100%; object-fit: cover; }
-
-  /* 아이 추가하기 카드 */
-  .add-child-card {
-    width: 560px; height: 560px;
-    border-radius: 50%;
-    border: 4px dashed #c8b8a0;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    cursor: pointer; color: #c8b8a0;
-  }
-  .add-child-card .plus-icon { font-size: 80px; line-height: 1; }
-  .add-child-card .add-label { margin-top: 10px; font-size: 20px; }
-  .child-name { display: block; margin-top: 14px; font-size: 18px; font-weight: bold; }
+  .btn-main { background: #5a3b26; color: #fff; }
+  .btn-admin { background: #fff; color: #5a3b26; border: 2px solid #5a3b26; }
 </style>
 </head>
 <body>
-
-  <div class="main-title">우리 아이 일기장</div>
-  <div class="sub-title">아이를 선택해주세요</div>
-  <div class="children-wrap" id="childrenList">불러오는 중...</div>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, getDocs } 
-      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyB6kxQc7iJkiUg4kcuhnjREJYjQZf0nofQ",
-      authDomain: "my-kids-diary-836c7.firebaseapp.com",
-      projectId: "my-kids-diary-836c7",
-      storageBucket: "my-kids-diary-836c7.firebasestorage.app",
-      messagingSenderId: "578898710891",
-      appId: "1:578898710891:web:26a981d53e57ab819bbc2e"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-
-    async function loadChildren() {
-      const wrap = document.getElementById('childrenList');
-      wrap.innerHTML = "";
-      const snapshot = await getDocs(collection(db, "children"));
-
-      if (snapshot.empty) {
-        wrap.innerHTML = "<p>등록된 아이가 없습니다.</p>";
-        return;
-      }
-
-      snapshot.forEach(docSnap => {
-        const child = docSnap.data();
-        const a = document.createElement('a');
-        a.className = 'child-card';
-        a.href = `shelf.html?child=${docSnap.id}`;
-        a.innerHTML = `
-          <div class="avatar-frame">
-            <img src="${child.avatar || 'https://via.placeholder.com/140'}" alt="${child.name}">
-          </div>
-          <span class="child-name">${child.name}</span>
-        `;
-        wrap.appendChild(a);
-      });
-       const addCard = document.createElement('div');
-  addCard.className = 'add-child-card';
-  addCard.innerHTML = `<div class="plus-icon">+</div><div class="add-label">아이 추가</div>`;
-  addCard.addEventListener('click', () => {
-    const newName = prompt("아이 이름을 입력해주세요");
-    if (newName) {
-      alert(newName + " 등록 기능은 다음 단계에서 연결해드릴게요!");
-    }
-  });
-  wrap.appendChild(addCard);
-}  // ← loadChildren 함수가 끝나는 자리
-    
-
-    loadChildren();
-  </script>
-
+  <h1>우리 아이 일기장</h1>
+  <a class="btn btn-main" href="index.html">📖 사진 보러가기</a>
+  <a class="btn btn-admin" href="admin-login.html">⚙️ 관리자 모드</a>
 </body>
 </html>
+
