@@ -1,0 +1,8 @@
+onAuthStateChanged(auth, (user) => {
+  if (!user || !ADMIN_EMAILS.includes(user.email)) {
+    alert("관리자만 접근 가능합니다.");
+    window.location.href = "index.html";
+    return;
+  }
+  // 이전에 드린 admin.html의 R2 스캔/저장 기능 실행
+});
