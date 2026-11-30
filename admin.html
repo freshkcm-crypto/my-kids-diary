@@ -1,8 +1,139 @@
-onAuthStateChanged(auth, (user) => {
-  if (!user || !ADMIN_EMAILS.includes(user.email)) {
-    alert("관리자만 접근 가능합니다.");
-    window.location.href = "index.html";
-    return;
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>관리자 페이지</title>
+<style>
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: "Malgun Gothic", sans-serif;
+    background: #2b2b2b; color: #fff;
+    padding: 40px;
   }
-  // 이전에 드린 admin.html의 R2 스캔/저장 기능 실행
-});
+  h2 { margin-top: 0; }
+  .section {
+    background: #3a3a3a; border-radius: 10px;
+    padding: 24px; margin-bottom: 24px; max-width: 500px;
+  }
+  input {
+    padding: 10px; width: 100%; margin-bottom: 10px;
+    border-radius: 6px; border: none; box-sizing: border-box;
+  }
+  button {
+    padding: 10px 24px; border-radius: 6px; border: none;
+    background: #5a3b26; color: #fff; cursor: pointer;
+  }
+  .result { margin-top: 14px; font-size: 14px; color: #ffd27a; }
+  a.back { color: #aaa; font-size: 13px; text-decoration: none; }
+</style>
+</head>
+<body>
+
+  <a class="back" href="index.html">&lt; 처음으로</a>
+  <h2>⚙️ 관리자 페이지</h2>
+
+  <div class="section">
+    <h3>R2 페이지 수 자동 체크 &amp; 저장</h3>
+    <input type="text" id="childIdInput" placeholder="아이 ID (예: child01)">
+    <input type="text" id="bookIdInput" placeholder="권수 (예: 01)">
+    <button id="checkBtn">확인 및 저장</button>
+    <p class="result" id="result"></p>
+  </div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, doc, getDoc, updateDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyB6kxQc7iJkiUg4kcuhnjREJYjQZf0nofQ",
+    authDomain: "my-kids-diary-836c7.firebaseapp.com",
+    projectId: "my-kids-diary-836c7",
+    storageBucket: "my-kids-diary-836c7.firebasestorage.app",
+    messagingSenderId: "578898710891",
+    appId: "1:578898710891:web:26a981d53e57ab819bbc2e"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const ADMIN_EMAILS = ["freshkcm@gmail.com"]; // 실제 로그인하신 이메일로 정확히 맞춰주세요
+
+  // ===== 관리자 권한 체크 =====
+  onAuthStateChanged(auth, (user) => {
+    if (!user || !ADMIN_EMAILS.includes(user.email)) {
+      alert("관리자만 접근 가능합니다.");
+      window.location.href = "index.html";
+      return;
+    }
+    // 권한 확인되면 아무것도 추가로 할 필요 없음 (아래 버튼 기능은 항상 대기 중)
+  });
+
+  // ===== R2 스캔 기능 =====
+  const R2_BASE_URL = "https://pub-f6d822e0d6204700a6988d82ac3533c1.r2.dev";
+  const MAX_CHECK = 300;
+
+  function checkImageExists(url) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(true);
+      img.onerror = () => resolve(false);
+      img.src = url;
+    });
+  }
+
+  async function detectTotalPages(folderUrl) {
+    const checks = [];
+    for (let i = 1; i <= MAX_CHECK; i++) {
+      checks.push(checkImageExists(folderUrl + "/pages (" + i + ").jpg"));
+    }
+    const results = await Promise.all(checks);
+    let count = 0;
+    for (let i = 0; i < results.length; i++) {
+      if (results[i]) count = i + 1;
+      else break;
+    }
+    return count;
+  }
+
+  document.getElementById('checkBtn').addEventListener('click', async () => {
+    const childId = document.getElementById('childIdInput').value.trim();
+    const bookId = document.getElementById('bookIdInput').value.trim();
+    const resultEl = document.getElementById('result');
+
+    if (!childId || !bookId) {
+      resultEl.textContent = "아이 ID와 권수를 모두 입력해주세요.";
+      return;
+    }
+
+    resultEl.textContent = "확인 중...";
+
+    const folderUrl = R2_BASE_URL + "/Pages/" + childId + "/vol" + bookId;
+    const totalPages = await detectTotalPages(folderUrl);
+
+    if (totalPages === 0) {
+      resultEl.textContent = "이미지를 찾을 수 없습니다. 경로를 확인해주세요: " + folderUrl;
+      return;
+    }
+
+    const docRef = doc(db, "children", childId);
+    const docSnap = await getDoc(docRef);
+    const data = docSnap.exists() ? docSnap.data() : {};
+    const pageCounts = data.pageCounts || [];
+
+    const index = Number(bookId) - 1;
+    pageCounts[index] = totalPages;
+
+    if (docSnap.exists()) {
+      await updateDoc(docRef, { pageCounts: pageCounts });
+    } else {
+      await setDoc(docRef, { pageCounts: pageCounts });
+    }
+
+    resultEl.textContent = "완료! " + childId + " vol" + bookId + " = " + totalPages + "장으로 저장되었습니다.";
+  });
+</script>
+
+</body>
+</html>
