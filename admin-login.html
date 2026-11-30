@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>관리자 로그인</title>
+<style>
+  body {
+    margin: 0; height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: "Malgun Gothic", sans-serif; background: #2b2b2b; color: #fff;
+    gap: 14px;
+  }
+  input { padding: 10px; width: 240px; border-radius: 6px; border: none; }
+  button { padding: 10px 24px; border-radius: 6px; border: none; background: #5a3b26; color: #fff; cursor: pointer; }
+  .error { color: #ff8080; font-size: 13px; }
+  a { color: #aaa; font-size: 13px; margin-top: 10px; }
+</style>
+</head>
+<body>
+  <h2>관리자 로그인</h2>
+  <input type="email" id="emailInput" placeholder="이메일">
+  <input type="password" id="passwordInput" placeholder="비밀번호">
+  <button id="loginBtn">로그인</button>
+  <p class="error" id="errorMsg"></p>
+  <a href="entry.html">&lt; 뒤로가기</a>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyB6kxQc7iJkiUg4kcuhnjREJYjQZf0nofQ",
+    authDomain: "my-kids-diary-836c7.firebaseapp.com",
+    projectId: "my-kids-diary-836c7",
+    storageBucket: "my-kids-diary-836c7.firebasestorage.app",
+    messagingSenderId: "578898710891",
+    appId: "1:578898710891:web:26a981d53e57ab819bbc2e"
+  };
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  document.getElementById('loginBtn').addEventListener('click', async () => {
+    const email = document.getElementById('emailInput').value.trim();
+    const password = document.getElementById('passwordInput').value;
+    const errorMsg = document.getElementById('errorMsg');
+
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      window.location.href = "admin.html";
+    } catch (e) {
+      errorMsg.textContent = "로그인 실패: 이메일 또는 비밀번호를 확인해주세요.";
+    }
+  });
+</script>
+</body>
+</html>
