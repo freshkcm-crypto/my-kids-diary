@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>로그인</title>
+</head>
+<body style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;">
+
+  <h2>우리 아이 일기장</h2>
+  <button id="loginBtn" style="padding:12px 24px;font-size:16px;cursor:pointer;">Google로 로그인</button>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyB6kxQc7iJkiUg4kcuhnjREJYjQZf0nofQ",
+    authDomain: "my-kids-diary-836c7.firebaseapp.com",
+    projectId: "my-kids-diary-836c7",
+    storageBucket: "my-kids-diary-836c7.firebasestorage.app",
+    messagingSenderId: "578898710891",
+    appId: "1:578898710891:web:26a981d53e57ab819bbc2e"
+  };
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const provider = new GoogleAuthProvider();
+
+  document.getElementById('loginBtn').addEventListener('click', async () => {
+    try {
+      await signInWithPopup(auth, provider);
+      window.location.href = "index.html"; // 로그인 성공 시 메인으로 이동
+    } catch (e) {
+      alert("로그인 실패: " + e.message);
+    }
+  });
+</script>
+</body>
+</html>
