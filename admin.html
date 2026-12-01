@@ -374,7 +374,7 @@ document.getElementById('uploadCoverBtn').addEventListener('click', async () => 
  
   document.getElementById('coverEditTitle').textContent = "제 " + Number(num) + "권 표지 수정";
   document.getElementById('coverEditPreview').innerHTML = exists
-    ? `<img src="${url}" style="width:120px;border-radius:4px;">`
+    ? `<img src="${url}" style="width:130px;border-radius:6px;">`
     : "<p style='color:#aaa;'>아직 표지 사진 없음</p>";
   document.getElementById('coverEditPath').textContent = "Pages/" + currentCoverChildId + "/covers/bookcover" + num + ".jpg";
   document.getElementById('coverEditResult').textContent = "";
@@ -387,7 +387,7 @@ document.getElementById('coverRescanBtn').addEventListener('click', async () => 
   const previewEl = document.getElementById('coverEditPreview');
 
   if (exists) {
-    previewEl.innerHTML = `<img src="${url}" style="width:120px;border-radius:4px;">`;
+    previewEl.innerHTML = `<img src="${url}" style="width:130px;border-radius:6px;">`;
     resultEl.textContent = "표지 확인됨! 목록을 새로고침하면 반영됩니다.";
   } else {
     resultEl.textContent = "아직 사진을 찾지 못했어요. 경로를 다시 확인해주세요.";
