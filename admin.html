@@ -22,7 +22,7 @@
   .tab-content.active { display: block; }
   .section {
     background: #3a3a3a; border-radius: 10px;
-    padding: 24px; margin-bottom: 24px; max-width: 520px;
+    padding: 24px; margin-bottom: 24px; max-width: 700px;
   }
   input {
     padding: 10px; width: 100%; margin-bottom: 10px;
@@ -30,7 +30,7 @@
   }
   button {
     padding: 10px 24px; border-radius: 6px; border: none;
-    background: #5a3b26; color: #fff; cursor: pointer;
+    background: #5a3b26; color: #fff; cursor: pointer; margin-right: 8px;
   }
   .result { margin-top: 14px; font-size: 14px; color: #ffd27a; white-space: pre-line; }
   a.back { color: #aaa; font-size: 13px; text-decoration: none; }
@@ -38,9 +38,23 @@
     background: #222; padding: 12px 16px; border-radius: 8px;
     font-size: 13px; color: #bbb; margin-bottom: 16px; line-height: 1.6;
   }
-  .child-list { margin-top: 16px; }
-  .child-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #444; }
-  .child-row img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; background: #555; }
+  .grid { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 16px; }
+  .card { text-align: center; width: 110px; }
+  .card img {
+    width: 100px; height: 100px; object-fit: cover; background: #555;
+    display: block; margin: 0 auto;
+  }
+  .card .avatar-img { border-radius: 50%; }
+  .card .cover-img { border-radius: 4px; }
+  .card .edit-btn {
+    margin-top: 6px; background: #444; border: none; color: #fff;
+    border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 12px; width: 100%;
+  }
+  .add-new {
+    width: 100px; height: 100px; border-radius: 50%;
+    border: 2px dashed #888; display: flex; align-items: center; justify-content: center;
+    font-size: 32px; color: #888; margin: 0 auto; cursor: pointer;
+  }
 </style>
 </head>
 <body>
@@ -54,10 +68,11 @@
     <button class="tab-btn" data-tab="covers">책 표지 관리</button>
   </div>
 
-  <!-- 탭 1: 기존 페이지 수 스캔 -->
+  <!-- 탭 1: 페이지 수 스캔 -->
   <div class="tab-content active" id="tab-pages">
     <div class="section">
       <h3>R2 페이지 수 자동 체크 &amp; 저장</h3>
+      <div class="rule-box">본문 이미지는 png 고정: Pages/[아이ID]/vol[권수]/pages (1~N).png</div>
       <input type="text" id="childIdInput" placeholder="아이 ID (예: child01)">
       <input type="text" id="bookIdInput" placeholder="권수 (예: 01)">
       <button id="checkBtn">확인 및 저장</button>
@@ -68,40 +83,35 @@
   <!-- 탭 2: 아이 관리 -->
   <div class="tab-content" id="tab-children">
     <div class="section">
-      <h3>아이 등록 / 수정</h3>
-      <div class="rule-box">
-        📌 규칙: 프로필 사진은 R2에 <b>Pages/[아이ID]/profile.jpg</b> 경로로 먼저 올려주세요.<br>
-        예: 첫째 아들 → Pages/child01/profile.jpg
-      </div>
-      <input type="text" id="newChildId" placeholder="아이 ID (예: child02)">
-      <input type="text" id="newChildName" placeholder="아이 이름 (예: 둘째 딸)">
-      <input type="number" id="newBookCount" placeholder="현재 등록된 권수 (예: 0)">
-      <button id="saveChildBtn">저장</button>
-      <p class="result" id="childResult"></p>
+      <h3>아이 목록</h3>
+      <div class="grid" id="childGrid"></div>
     </div>
 
-    <div class="section">
-      <h3>등록된 아이 목록</h3>
-      <button id="loadChildrenBtn">목록 새로고침</button>
-      <div class="child-list" id="childList"></div>
+    <div class="section" id="editPanel" style="display:none;">
+      <h3 id="editTitle">아이 정보 수정</h3>
+      <div id="editPreview" style="margin-bottom:12px;"></div>
+      <div class="rule-box">
+        📌 사진 교체 시, 아래 경로에 jpg 파일을 R2에 먼저 올려주세요:<br>
+        <b id="editPath"></b>
+      </div>
+      <input type="text" id="editName" placeholder="이름">
+      <input type="number" id="editBookCount" placeholder="권수">
+      <button id="editSaveBtn">저장</button>
+      <button id="editRescanBtn" style="background:#444;">사진 다시 확인</button>
+      <p class="result" id="editResult"></p>
     </div>
   </div>
 
   <!-- 탭 3: 책 표지 관리 -->
   <div class="tab-content" id="tab-covers">
     <div class="section">
-      <h3>책 표지 매핑 규칙</h3>
+      <h3>책 표지 관리</h3>
       <div class="rule-box">
-        📌 규칙: 아래 경로에 표지 이미지를 먼저 올려주세요.<br>
-        <b>Pages/[아이ID]/covers/bookcover[2자리 권수].jpg</b><br><br>
-        예시) 첫째 아들의 1권 표지 → <b>Pages/child01/covers/bookcover01.jpg</b><br>
-        예시) 첫째 아들의 19권 표지 → <b>Pages/child01/covers/bookcover19.jpg</b>
+        📌 표지는 jpg 고정: Pages/[아이ID]/covers/bookcover[2자리 권수].jpg
       </div>
       <input type="text" id="coverChildId" placeholder="아이 ID (예: child01)">
-      <input type="number" id="coverBookNum" placeholder="권수 (예: 1 ~ 19)">
-      <button id="checkCoverBtn">표지 확인</button>
-      <p class="result" id="coverResult"></p>
-      <div id="coverPreview" style="margin-top:10px;"></div>
+      <button id="loadCoversBtn">표지 목록 불러오기</button>
+      <div class="grid" id="coverGrid"></div>
     </div>
   </div>
 
@@ -123,6 +133,7 @@
   const auth = getAuth(app);
   const db = getFirestore(app);
   const R2_BASE_URL = "https://pub-f6d822e0d6204700a6988d82ac3533c1.r2.dev";
+  const MAX_CHECK = 300;
 
   const ADMIN_EMAILS = ["freshkcm@gmail.com"];
 
@@ -140,10 +151,10 @@
       document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
       btn.classList.add('active');
       document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      if (btn.dataset.tab === 'children') loadChildGrid();
     });
   });
 
-  // ===== 이미지 존재 확인 공통 함수 =====
   function checkImageExists(url) {
     return new Promise((resolve) => {
       const img = new Image();
@@ -153,9 +164,7 @@
     });
   }
 
-  // ===== 탭 1: 페이지 수 스캔 =====
-  const MAX_CHECK = 150;
-
+  // ===== 탭 1: 페이지 수 스캔 (본문은 png 고정) =====
   async function detectTotalPages(folderUrl) {
     const checks = [];
     for (let i = 1; i <= MAX_CHECK; i++) {
@@ -199,19 +208,82 @@
     resultEl.textContent = "완료! " + childId + " vol" + bookId + " = " + totalPages + "장 저장됨";
   });
 
-  // ===== 탭 2: 아이 관리 =====
-  document.getElementById('saveChildBtn').addEventListener('click', async () => {
-    const childId = document.getElementById('newChildId').value.trim();
-    const name = document.getElementById('newChildName').value.trim();
-    const bookCount = Number(document.getElementById('newBookCount').value) || 0;
-    const resultEl = document.getElementById('childResult');
+  // ===== 탭 2: 아이 관리 (jpg 고정 프로필) =====
+  let currentEditId = null;
 
-    if (!childId || !name) { resultEl.textContent = "아이 ID와 이름을 입력해주세요."; return; }
+  async function loadChildGrid() {
+    const grid = document.getElementById('childGrid');
+    grid.innerHTML = "불러오는 중...";
+    const snapshot = await getDocs(collection(db, "children"));
+    grid.innerHTML = "";
 
-    const avatarUrl = R2_BASE_URL + "/Pages/" + childId + "/profile.jpg";
+    snapshot.forEach(docSnap => {
+      const c = docSnap.data();
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <img class="avatar-img" src="${c.avatar || ''}" onerror="this.src='https://via.placeholder.com/100?text=No+Photo'">
+        <div>${c.name || docSnap.id}</div>
+        <button class="edit-btn" data-id="${docSnap.id}">✏️ 수정</button>
+      `;
+      grid.appendChild(card);
+    });
+
+    const addCard = document.createElement('div');
+    addCard.className = 'card';
+    addCard.innerHTML = `<div class="add-new">+</div><div>새 아이 추가</div>`;
+    addCard.querySelector('.add-new').addEventListener('click', () => openEditPanel(null));
+    grid.appendChild(addCard);
+
+    document.querySelectorAll('.edit-btn').forEach(btn => {
+      btn.addEventListener('click', () => openEditPanel(btn.dataset.id));
+    });
+  }
+
+  async function openEditPanel(childId) {
+    const panel = document.getElementById('editPanel');
+    panel.style.display = 'block';
+
+    if (childId) {
+      currentEditId = childId;
+      const docSnap = await getDoc(doc(db, "children", childId));
+      const data = docSnap.exists() ? docSnap.data() : {};
+      document.getElementById('editTitle').textContent = childId + " 수정";
+      document.getElementById('editName').value = data.name || "";
+      document.getElementById('editBookCount').value = data.bookCount || 0;
+      document.getElementById('editPreview').innerHTML = data.avatar
+        ? `<img src="${data.avatar}" style="width:100px;border-radius:50%;">`
+        : "<p style='color:#aaa;'>사진 없음</p>";
+      document.getElementById('editPath').textContent = "Pages/" + childId + "/profile.jpg";
+    } else {
+      const newId = prompt("새 아이 ID를 입력해주세요 (예: child03)");
+      if (!newId) { panel.style.display = 'none'; return; }
+      currentEditId = newId.trim();
+      document.getElementById('editTitle').textContent = currentEditId + " 새로 등록";
+      document.getElementById('editName').value = "";
+      document.getElementById('editBookCount').value = 0;
+      document.getElementById('editPreview').innerHTML = "<p style='color:#aaa;'>아직 사진 없음</p>";
+      document.getElementById('editPath').textContent = "Pages/" + currentEditId + "/profile.jpg";
+    }
+  }
+
+  document.getElementById('editRescanBtn').addEventListener('click', async () => {
+    const avatarUrl = R2_BASE_URL + "/Pages/" + currentEditId + "/profile.jpg";
+    const exists = await checkImageExists(avatarUrl);
+    document.getElementById('editPreview').innerHTML = exists
+      ? `<img src="${avatarUrl}" style="width:100px;border-radius:50%;">`
+      : "<p style='color:#f88;'>아직 사진을 찾지 못했어요.</p>";
+  });
+
+  document.getElementById('editSaveBtn').addEventListener('click', async () => {
+    const name = document.getElementById('editName').value.trim();
+    const bookCount = Number(document.getElementById('editBookCount').value) || 0;
+    const resultEl = document.getElementById('editResult');
+
+    const avatarUrl = R2_BASE_URL + "/Pages/" + currentEditId + "/profile.jpg";
     const exists = await checkImageExists(avatarUrl);
 
-    const docRef = doc(db, "children", childId);
+    const docRef = doc(db, "children", currentEditId);
     const docSnap = await getDoc(docRef);
     const prevData = docSnap.exists() ? docSnap.data() : {};
 
@@ -222,50 +294,27 @@
       avatar: exists ? avatarUrl : (prevData.avatar || "")
     });
 
-    resultEl.textContent = exists
-      ? "저장 완료! 프로필 사진도 확인되었습니다."
-      : "저장 완료! (프로필 사진은 아직 R2에서 못 찾았어요. 경로를 확인해주세요: " + avatarUrl + ")";
-
-    loadChildList();
+    resultEl.textContent = "저장 완료!";
+    loadChildGrid();
   });
 
-  async function loadChildList() {
-    const listEl = document.getElementById('childList');
-    listEl.innerHTML = "불러오는 중...";
-    const snapshot = await getDocs(collection(db, "children"));
-    listEl.innerHTML = "";
-    snapshot.forEach(docSnap => {
-      const c = docSnap.data();
-      const row = document.createElement('div');
-      row.className = 'child-row';
-      row.innerHTML = `
-        <img src="${c.avatar || ''}" onerror="this.style.display='none'">
-        <div>${docSnap.id} - ${c.name || '(이름없음)'} (권수: ${c.bookCount || 0})</div>
-      `;
-      listEl.appendChild(row);
-    });
-  }
-  document.getElementById('loadChildrenBtn').addEventListener('click', loadChildList);
-
-  // ===== 탭 3: 책 표지 관리 =====
-  document.getElementById('checkCoverBtn').addEventListener('click', async () => {
+  // ===== 탭 3: 책 표지 관리 (jpg 고정) =====
+  document.getElementById('loadCoversBtn').addEventListener('click', async () => {
     const childId = document.getElementById('coverChildId').value.trim();
-    const bookNum = document.getElementById('coverBookNum').value.trim();
-    const resultEl = document.getElementById('coverResult');
-    const previewEl = document.getElementById('coverPreview');
-    previewEl.innerHTML = "";
+    if (!childId) { alert("아이 ID를 입력해주세요."); return; }
 
-    if (!childId || !bookNum) { resultEl.textContent = "아이 ID와 권수를 입력해주세요."; return; }
-
-    const paddedNum = String(bookNum).padStart(2, '0');
-    const coverUrl = R2_BASE_URL + "/Pages/" + childId + "/covers/bookcover" + paddedNum + ".jpg";
-    const exists = await checkImageExists(coverUrl);
-
-    if (exists) {
-      resultEl.textContent = "표지 확인됨: bookcover" + paddedNum + ".jpg";
-      previewEl.innerHTML = `<img src="${coverUrl}" style="width:120px;border-radius:4px;">`;
-    } else {
-      resultEl.textContent = "표지를 찾을 수 없습니다. 아래 경로에 업로드해주세요:\n" + coverUrl;
+    const grid = document.getElementById('coverGrid');
+    grid.innerHTML = "";
+    for (let i = 1; i <= 19; i++) {
+      const num = String(i).padStart(2, '0');
+      const url = R2_BASE_URL + "/Pages/" + childId + "/covers/bookcover" + num + ".jpg";
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <img class="cover-img" src="${url}" onerror="this.src='https://via.placeholder.com/100?text=No+Cover'">
+        <div>제 ${i}권</div>
+      `;
+      grid.appendChild(card);
     }
   });
 </script>
