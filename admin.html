@@ -103,7 +103,6 @@
   </div>
 
   <!-- 탭 3: 책 표지 관리 -->
-  <!-- 탭 3: 책 표지 관리 -->
   <div class="tab-content" id="tab-covers">
     <div class="section">
       <h3>책 표지 관리</h3>
@@ -123,6 +122,11 @@
         📌 아래 경로에 jpg 파일을 R2에 먼저 올려주세요:<br>
         <b id="coverEditPath"></b>
       </div>
+     
+      <input type="file" id="coverFileInput" accept="image/jpeg">
+      <button id="uploadCoverBtn">파일 업로드</button>
+      <p class="result" id="uploadResult"></p>
+     
       <button id="coverRescanBtn" style="background:#444;">사진 다시 확인</button>
       <p class="result" id="coverEditResult"></p>
     </div>
