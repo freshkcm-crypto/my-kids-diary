@@ -353,6 +353,25 @@ async function openCoverEditPanel(num) {
   const url = R2_BASE_URL + "/Pages/" + currentCoverChildId + "/covers/bookcover" + num + ".jpg";
   const exists = await checkImageExists(url);
 
+document.getElementById('uploadCoverBtn').addEventListener('click', async () => {
+  const file = document.getElementById('coverFileInput').files[0];
+  if (!file) { alert("파일을 선택해주세요."); return; }
+
+  const key = "Pages/" + currentCoverChildId + "/covers/bookcover" + currentCoverNum + ".jpg";
+  const workerUrl = "https://your-worker.your-subdomain.workers.dev/?key=" + encodeURIComponent(key);
+
+  const response = await fetch(workerUrl, {
+    method: 'PUT',
+    body: file
+  });
+
+  if (response.ok) {
+    alert("업로드 성공!");
+  } else {
+    alert("업로드 실패");
+  }
+});
+ 
   document.getElementById('coverEditTitle').textContent = "제 " + Number(num) + "권 표지 수정";
   document.getElementById('coverEditPreview').innerHTML = exists
     ? `<img src="${url}" style="width:120px;border-radius:4px;">`
