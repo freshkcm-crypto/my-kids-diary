@@ -103,6 +103,7 @@
   </div>
 
   <!-- 탭 3: 책 표지 관리 -->
+  <!-- 탭 3: 책 표지 관리 -->
   <div class="tab-content" id="tab-covers">
     <div class="section">
       <h3>책 표지 관리</h3>
@@ -112,6 +113,18 @@
       <input type="text" id="coverChildId" placeholder="아이 ID (예: child01)">
       <button id="loadCoversBtn">표지 목록 불러오기</button>
       <div class="grid" id="coverGrid"></div>
+    </div>
+
+    <!-- 표지 수정 패널 (처음엔 숨김) -->
+    <div class="section" id="coverEditPanel" style="display:none;">
+      <h3 id="coverEditTitle">표지 수정</h3>
+      <div id="coverEditPreview" style="margin-bottom:12px;"></div>
+      <div class="rule-box">
+        📌 아래 경로에 jpg 파일을 R2에 먼저 올려주세요:<br>
+        <b id="coverEditPath"></b>
+      </div>
+      <button id="coverRescanBtn" style="background:#444;">사진 다시 확인</button>
+      <p class="result" id="coverEditResult"></p>
     </div>
   </div>
 
@@ -298,25 +311,65 @@
     loadChildGrid();
   });
 
-  // ===== 탭 3: 책 표지 관리 (jpg 고정) =====
-  document.getElementById('loadCoversBtn').addEventListener('click', async () => {
-    const childId = document.getElementById('coverChildId').value.trim();
-    if (!childId) { alert("아이 ID를 입력해주세요."); return; }
+// ===== 탭 3: 책 표지 관리 (jpg 고정, 연필 아이콘으로 수정) =====
+let currentCoverChildId = null;
+let currentCoverNum = null;
 
-    const grid = document.getElementById('coverGrid');
-    grid.innerHTML = "";
-    for (let i = 1; i <= 19; i++) {
-      const num = String(i).padStart(2, '0');
-      const url = R2_BASE_URL + "/Pages/" + childId + "/covers/bookcover" + num + ".jpg";
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.innerHTML = `
-        <img class="cover-img" src="${url}" onerror="this.src='https://via.placeholder.com/100?text=No+Cover'">
-        <div>제 ${i}권</div>
-      `;
-      grid.appendChild(card);
-    }
+document.getElementById('loadCoversBtn').addEventListener('click', async () => {
+  const childId = document.getElementById('coverChildId').value.trim();
+  if (!childId) { alert("아이 ID를 입력해주세요."); return; }
+  currentCoverChildId = childId;
+
+  const grid = document.getElementById('coverGrid');
+  grid.innerHTML = "";
+  for (let i = 1; i <= 19; i++) {
+    const num = String(i).padStart(2, '0');
+    const url = R2_BASE_URL + "/Pages/" + childId + "/covers/bookcover" + num + ".jpg";
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <img class="cover-img" src="${url}" onerror="this.src='https://via.placeholder.com/100?text=No+Cover'">
+      <div>제 ${i}권</div>
+      <button class="edit-btn" data-num="${num}">✏️ 수정</button>
+    `;
+    grid.appendChild(card);
+  }
+
+  // 수정 버튼 이벤트 연결
+  document.querySelectorAll('#coverGrid .edit-btn').forEach(btn => {
+    btn.addEventListener('click', () => openCoverEditPanel(btn.dataset.num));
   });
+});
+
+async function openCoverEditPanel(num) {
+  currentCoverNum = num;
+  const panel = document.getElementById('coverEditPanel');
+  panel.style.display = 'block';
+
+  const url = R2_BASE_URL + "/Pages/" + currentCoverChildId + "/covers/bookcover" + num + ".jpg";
+  const exists = await checkImageExists(url);
+
+  document.getElementById('coverEditTitle').textContent = "제 " + Number(num) + "권 표지 수정";
+  document.getElementById('coverEditPreview').innerHTML = exists
+    ? `<img src="${url}" style="width:120px;border-radius:4px;">`
+    : "<p style='color:#aaa;'>아직 표지 사진 없음</p>";
+  document.getElementById('coverEditPath').textContent = "Pages/" + currentCoverChildId + "/covers/bookcover" + num + ".jpg";
+  document.getElementById('coverEditResult').textContent = "";
+}
+
+document.getElementById('coverRescanBtn').addEventListener('click', async () => {
+  const url = R2_BASE_URL + "/Pages/" + currentCoverChildId + "/covers/bookcover" + currentCoverNum + ".jpg";
+  const exists = await checkImageExists(url);
+  const resultEl = document.getElementById('coverEditResult');
+  const previewEl = document.getElementById('coverEditPreview');
+
+  if (exists) {
+    previewEl.innerHTML = `<img src="${url}" style="width:120px;border-radius:4px;">`;
+    resultEl.textContent = "표지 확인됨! 목록을 새로고침하면 반영됩니다.";
+  } else {
+    resultEl.textContent = "아직 사진을 찾지 못했어요. 경로를 다시 확인해주세요.";
+  }
+});
 </script>
 
 </body>
