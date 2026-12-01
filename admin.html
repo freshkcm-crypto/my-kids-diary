@@ -159,7 +159,7 @@
   async function detectTotalPages(folderUrl) {
     const checks = [];
     for (let i = 1; i <= MAX_CHECK; i++) {
-      checks.push(checkImageExists(folderUrl + "/pages (" + i + ").jpg"));
+      checks.push(checkImageExists(folderUrl + "/pages (" + i + ").png"));
     }
     const results = await Promise.all(checks);
     let count = 0;
