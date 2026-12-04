@@ -237,7 +237,7 @@
   if (!file) { resultEl.textContent = "파일을 선택해주세요."; return; }
 
   const key = "Pages/" + currentEditId + "/profile.jpg";
-  const workerUrl = "https://[실제워커주소]/?key=" + encodeURIComponent(key);
+  const workerUrl = "https://pub-f6d822e0d6204700a6988d82ac3533c1.r2.dev/?key=" + encodeURIComponent(key);
 
   const response = await fetch(workerUrl, { method: 'PUT', body: file });
 
