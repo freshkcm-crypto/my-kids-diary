@@ -266,6 +266,16 @@
       grid.appendChild(card);
     });
 
+   // ===== 새로 추가: 숨기기/보이기 버튼 클릭 이벤트 =====
+document.querySelectorAll('[data-visible-id]').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const childId = btn.dataset.visibleId;
+    const currentlyVisible = btn.dataset.visible === 'true';
+    await updateDoc(doc(db, "children", childId), { visible: !currentlyVisible });
+    loadChildGrid(); // 목록 다시 불러와서 화면 갱신
+  });
+});
+
     const addCard = document.createElement('div');
     addCard.className = 'card';
     addCard.innerHTML = `<div class="add-new">+</div><div>새 아이 추가</div>`;
