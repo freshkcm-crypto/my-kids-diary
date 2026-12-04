@@ -127,7 +127,7 @@
 
       // ===== 수정: 표지 이미지가 없으면 책 아이콘으로 대체 =====
       a.innerHTML = `
-        <img class="book-cover" src="covers/${childId}/vol${volNum}.jpg"
+        <img class="book-cover" src="${coverUrl}"
              onerror="this.outerHTML='<div class=&quot;book-cover-placeholder&quot;><span class=&quot;book-icon&quot;>📖</span></div>'"
              alt="제${i}권">
         <span class="book-label">제 ${i}권</span>
