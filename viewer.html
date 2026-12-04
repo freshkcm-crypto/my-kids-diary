@@ -65,7 +65,7 @@
     <button id="playPauseBtn">▶</button>
     <span class="music-title" id="musicTitle">배경음악</span>
   </div>
-  <audio id="bgmPlayer" loop></audio>
+  <audio id="bgmPlayer" loop autoplay></audio>
 
   <div class="flip-wrap">
     <div class="flip-viewport" id="flipViewport">
@@ -124,6 +124,17 @@
       img.src = url;
     });
   }
+
+ const bgm = document.getElementById('bgmPlayer');
+bgm.src = BGM_PATH;
+
+// 자동 재생 시도 (실패해도 에러 없이 조용히 넘어가도록 처리)
+bgm.play().then(() => {
+  playPauseBtn.textContent = '⏸';
+}).catch(() => {
+  // 자동재생이 브라우저에 의해 차단된 경우 - 사용자가 버튼을 눌러야 함
+  playPauseBtn.textContent = '▶';
+});
 
 async function detectTotalPages(folderUrl) {
   const checks = [];
