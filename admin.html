@@ -94,6 +94,9 @@
         📌 사진 교체 시, 아래 경로에 jpg 파일을 R2에 먼저 올려주세요:<br>
         <b id="editPath"></b>
       </div>
+       <input type="file" id="avatarFileInput" accept="image/jpeg">
+  <button id="uploadAvatarBtn">파일 업로드</button>
+  <p class="result" id="avatarUploadResult"></p>
       <input type="text" id="editName" placeholder="이름">
       <input type="number" id="editBookCount" placeholder="권수">
       <button id="editSaveBtn">저장</button>
@@ -228,6 +231,23 @@
   // ===== 탭 2: 아이 관리 (jpg 고정 프로필) =====
   let currentEditId = null;
 
+ document.getElementById('uploadAvatarBtn').addEventListener('click', async () => {
+  const file = document.getElementById('avatarFileInput').files[0];
+  const resultEl = document.getElementById('avatarUploadResult');
+  if (!file) { resultEl.textContent = "파일을 선택해주세요."; return; }
+
+  const key = "Pages/" + currentEditId + "/profile.jpg";
+  const workerUrl = "https://[실제워커주소]/?key=" + encodeURIComponent(key);
+
+  const response = await fetch(workerUrl, { method: 'PUT', body: file });
+
+  if (response.ok) {
+    resultEl.textContent = "업로드 성공! '사진 다시 확인'을 눌러주세요.";
+  } else {
+    resultEl.textContent = "업로드 실패";
+  }
+});
+ 
   async function loadChildGrid() {
     const grid = document.getElementById('childGrid');
     grid.innerHTML = "불러오는 중...";
