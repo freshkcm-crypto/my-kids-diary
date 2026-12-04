@@ -153,12 +153,23 @@ async function detectTotalPages(folderUrl) {
     document.getElementById('bookTitle').textContent = childName + " - 제 " + Number(bookId) + "권";
     document.getElementById('backLink').href = "shelf.html?child=" + childId;
 
-    const TOTAL_PAGES = await detectTotalPages(IMAGE_FOLDER);
+// ✅ Firestore에서 즉시 가져오기
+const docSnap = await getDoc(doc(db, "children", childId));
 
-    if (TOTAL_PAGES === 0) {
-      document.getElementById('loadingMsg').textContent = '이미지를 찾을 수 없습니다. 경로를 확인해주세요.';
-      return;
-    }
+if (!docSnap.exists()) {
+  document.getElementById('loadingMsg').textContent = '아이 정보를 찾을 수 없습니다.';
+  return;
+}
+
+const childData = docSnap.data();
+const childName = childData.name || childId;
+const pageCounts = childData.pageCounts || [];
+const TOTAL_PAGES = pageCounts[Number(bookId) - 1];
+
+if (!TOTAL_PAGES) {
+  document.getElementById('loadingMsg').textContent = '페이지 정보가 없습니다. 관리자 페이지에서 먼저 확인해주세요.';
+  return;
+}
 
     const pageImages = [];
     for (let i = 1; i <= TOTAL_PAGES; i++) {
