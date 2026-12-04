@@ -79,6 +79,10 @@
 
       snapshot.forEach(docSnap => {
         const child = docSnap.data();
+
+         // ===== 새로 추가: 숨겨진 아이는 화면에 표시하지 않음 =====
+        if (child.visible === false) return;
+       
         const a = document.createElement('a');
         a.className = 'child-card';
         a.href = `shelf.html?child=${docSnap.id}`;
