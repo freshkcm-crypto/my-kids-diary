@@ -354,24 +354,23 @@ document.getElementById('loadCoversBtn').addEventListener('click', async () => {
   if (!childId) { alert("아이 ID를 입력해주세요."); return; }
   currentCoverChildId = childId;
 
+  const prefix = "Pages/" + childId + "/covers/";
+  const listUrl = WORKER_URL + "/list?prefix=" + encodeURIComponent(prefix);
+  const response = await fetch(listUrl);
+  const fileNames = await response.json();
+
   const grid = document.getElementById('coverGrid');
   grid.innerHTML = "";
-  for (let i = 1; i <= 19; i++) {
-    const num = String(i).padStart(2, '0');
-    const url = R2_BASE_URL + "/Pages/" + childId + "/covers/bookcover" + num + ".jpg";
+
+  fileNames.forEach((name) => {
+    const url = R2_BASE_URL + "/" + prefix + name + "?t=" + Date.now();
     const card = document.createElement('div');
     card.className = 'card';
     card.innerHTML = `
       <img class="cover-img" src="${url}" onerror="this.src='https://via.placeholder.com/100?text=No+Cover'">
-      <div>제 ${i}권</div>
-      <button class="edit-btn" data-num="${num}">✏️ 수정</button>
+      <div>${name}</div>
     `;
     grid.appendChild(card);
-  }
-
-  // 수정 버튼 이벤트 연결
-  document.querySelectorAll('#coverGrid .edit-btn').forEach(btn => {
-    btn.addEventListener('click', () => openCoverEditPanel(btn.dataset.num));
   });
 });
 
