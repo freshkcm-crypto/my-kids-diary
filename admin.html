@@ -382,22 +382,32 @@ document.getElementById('loadCoversBtn').addEventListener('click', async () => {
 });
 
 
- // 페이지 로드 시, 아이 목록을 가져와서 드롭다운에 채워넣기
 async function loadChildDropdown() {
-  const select = document.getElementById('coverChildId');
-  select.innerHTML = "";
   const snapshot = await getDocs(collection(db, "children"));
+  
+  const options = [];
   snapshot.forEach(docSnap => {
     const c = docSnap.data();
-    const option = document.createElement('option');
-    option.value = docSnap.id;
-    option.textContent = docSnap.id + " (" + (c.name || "이름없음") + ")";
-    select.appendChild(option);
+    options.push({ id: docSnap.id, label: docSnap.id + " (" + (c.name || "이름없음") + ")" });
+  });
+
+  // 두 드롭다운 모두에 동일하게 채우기
+  const selectIds = ['coverChildId', 'childIdInput'];
+  selectIds.forEach(selectId => {
+    const select = document.getElementById(selectId);
+    if (!select) return; // 혹시 그 탭에 해당 요소가 없으면 건너뜀
+    select.innerHTML = "";
+    options.forEach(opt => {
+      const option = document.createElement('option');
+      option.value = opt.id;
+      option.textContent = opt.label;
+      select.appendChild(option);
+    });
   });
 }
 
-// "책 표지 관리" 탭 클릭 시 드롭다운도 함께 로드
-document.querySelector('[data-tab="covers"]').addEventListener('click', loadChildDropdown);
+// 페이지 로드 시 바로 한 번 실행 (탭 클릭을 기다리지 않음)
+loadChildDropdown();
  
 async function openCoverEditPanel(num) {
   currentCoverNum = num;
