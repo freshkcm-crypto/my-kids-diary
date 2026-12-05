@@ -358,7 +358,7 @@ let currentCoverNum = null;
 
 document.getElementById('loadCoversBtn').addEventListener('click', async () => {
   const childId = document.getElementById('coverChildId').value.trim();
-  if (!childId) { alert("아이 ID를 입력해주세요."); return; }
+  if (!childId) { alert("아이 ID를 선택해주세요."); return; }
   currentCoverChildId = childId;
 
   const prefix = "Pages/" + childId + "/covers/";
@@ -369,33 +369,41 @@ document.getElementById('loadCoversBtn').addEventListener('click', async () => {
   const grid = document.getElementById('coverGrid');
   grid.innerHTML = "";
 
-  fileNames.forEach((name) => {
-    const url = R2_BASE_URL + "/" + prefix + name + "?t=" + Date.now();
+  for (let i = 1; i <= 19; i++) {
+    const volNum = String(i).padStart(2, '0');
+    const matchedFile = fileNames.find(name => name.includes(volNum));
     const card = document.createElement('div');
     card.className = 'card';
+
+    const previewSrc = matchedFile
+      ? R2_BASE_URL + "/" + prefix + matchedFile + "?t=" + Date.now()
+      : "https://via.placeholder.com/100?text=No+Cover";
+
     card.innerHTML = `
-      <img class="cover-img" src="${url}" onerror="this.src='https://via.placeholder.com/100?text=No+Cover'">
-      <div>${name}</div>
+      <img class="cover-img" src="${previewSrc}" onerror="this.src='https://via.placeholder.com/100?text=No+Cover'">
+      <div>제 ${i}권</div>
+      <div style="font-size:10px;color:#999;word-break:break-all;">${matchedFile || '파일 없음'}</div>
+      <button class="edit-btn" data-num="${volNum}" data-filename="${matchedFile || ''}">✏️ 수정</button>
     `;
     grid.appendChild(card);
+  }
+
+  document.querySelectorAll('#coverGrid .edit-btn').forEach(btn => {
+    btn.addEventListener('click', () => openCoverEditPanel(btn.dataset.num, btn.dataset.filename));
   });
 });
 
-
 async function loadChildDropdown() {
   const snapshot = await getDocs(collection(db, "children"));
-  
   const options = [];
   snapshot.forEach(docSnap => {
     const c = docSnap.data();
     options.push({ id: docSnap.id, label: docSnap.id + " (" + (c.name || "이름없음") + ")" });
   });
-
-  // 두 드롭다운 모두에 동일하게 채우기
   const selectIds = ['coverChildId', 'childIdInput'];
   selectIds.forEach(selectId => {
     const select = document.getElementById(selectId);
-    if (!select) return; // 혹시 그 탭에 해당 요소가 없으면 건너뜀
+    if (!select) return;
     select.innerHTML = "";
     options.forEach(opt => {
       const option = document.createElement('option');
@@ -405,56 +413,61 @@ async function loadChildDropdown() {
     });
   });
 }
-
-// 페이지 로드 시 바로 한 번 실행 (탭 클릭을 기다리지 않음)
 loadChildDropdown();
- 
-async function openCoverEditPanel(num) {
+
+async function openCoverEditPanel(num, existingFileName) {
   currentCoverNum = num;
   const panel = document.getElementById('coverEditPanel');
   panel.style.display = 'block';
 
-  const url = R2_BASE_URL + "/Pages/" + currentCoverChildId + "/covers/bookcover" + num + ".jpg";
-  const exists = await checkImageExists(url);
+  const previewEl = document.getElementById('coverEditPreview');
+
+  if (existingFileName) {
+    const url = R2_BASE_URL + "/Pages/" + currentCoverChildId + "/covers/" + existingFileName + "?t=" + Date.now();
+    previewEl.innerHTML = `<img src="${url}" style="width:130px;border-radius:6px;">`;
+  } else {
+    previewEl.innerHTML = "<p style='color:#aaa;'>아직 표지 사진 없음</p>";
+  }
+
+  document.getElementById('coverEditTitle').textContent = "제 " + Number(num) + "권 표지 수정";
+  document.getElementById('coverEditPath').textContent =
+    "Pages/" + currentCoverChildId + "/covers/ 폴더에 파일명 안에 '" + num + "'이 포함되도록 올려주세요.";
+  document.getElementById('coverEditResult').textContent = "";
+}
 
 document.getElementById('uploadCoverBtn').addEventListener('click', async () => {
   const file = document.getElementById('coverFileInput').files[0];
   if (!file) { alert("파일을 선택해주세요."); return; }
 
   const key = "Pages/" + currentCoverChildId + "/covers/bookcover" + currentCoverNum + ".jpg";
-  const workerUrl = "https://rough-haze-eb8f.freshkcm.workers.dev/?key=" + encodeURIComponent(key);
+  const workerUrl = WORKER_URL + "/?key=" + encodeURIComponent(key);
 
-  const response = await fetch(workerUrl, {
-    method: 'PUT',
-    body: file
-  });
+  const resultEl = document.getElementById('uploadResult');
+  resultEl.textContent = "업로드 중...";
+
+  const response = await fetch(workerUrl, { method: 'PUT', body: file });
 
   if (response.ok) {
-    alert("업로드 성공!");
+    resultEl.textContent = "업로드 성공! 목록을 다시 불러와주세요.";
   } else {
-    alert("업로드 실패");
+    resultEl.textContent = "업로드 실패";
   }
+
+  document.getElementById('coverFileInput').value = "";
+  document.getElementById('uploadCoverBtn').disabled = true;
 });
- 
-  document.getElementById('coverEditTitle').textContent = "제 " + Number(num) + "권 표지 수정";
-  document.getElementById('coverEditPreview').innerHTML = exists
-    ? `<img src="${url}" style="width:130px;border-radius:6px;">`
-    : "<p style='color:#aaa;'>아직 표지 사진 없음</p>";
-  document.getElementById('coverEditPath').textContent = "Pages/" + currentCoverChildId + "/covers/bookcover" + num + ".jpg";
-  document.getElementById('coverEditResult').textContent = "";
-}
 
 document.getElementById('coverRescanBtn').addEventListener('click', async () => {
-  const url = R2_BASE_URL + "/Pages/" + currentCoverChildId + "/covers/bookcover" + currentCoverNum + ".jpg";
-  const exists = await checkImageExists(url);
+  const url = R2_BASE_URL + "/Pages/" + currentCoverChildId + "/covers/bookcover" + currentCoverNum + ".jpg?t=" + Date.now();
   const resultEl = document.getElementById('coverEditResult');
   const previewEl = document.getElementById('coverEditPreview');
+  const exists = await checkImageExists(url);
 
   if (exists) {
     previewEl.innerHTML = `<img src="${url}" style="width:130px;border-radius:6px;">`;
-    resultEl.textContent = "표지 확인됨! 목록을 새로고침하면 반영됩니다.";
+    resultEl.textContent = "표지 확인됨!";
   } else {
-    resultEl.textContent = "아직 사진을 찾지 못했어요. 경로를 다시 확인해주세요.";
+    resultEl.textContent = "아직 사진을 찾지 못했어요.";
   }
 });
 </script>
