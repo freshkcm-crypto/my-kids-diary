@@ -28,17 +28,8 @@
     position: fixed; top: 56px; bottom: 60px; left: 0; right: 0;
     display: flex; align-items: center; justify-content: center;
   }
-  .flip-viewport {
-    position: relative;
-    overflow: hidden;
-    transition: width 0.3s ease;
-  }
-  .flip-stage {
-    position: absolute;
-    top: 0;
-    height: 100%;
-    transition: left 0.3s ease;
-  }
+  .flip-viewport { position: relative; overflow: hidden; transition: width 0.3s ease; }
+  .flip-stage { position: absolute; top: 0; height: 100%; transition: left 0.3s ease; }
   #flipbook { width: 100% !important; height: 100% !important; touch-action: pan-y; }
 
   .bottom-bar {
@@ -100,15 +91,13 @@
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
 
+  // ===== 설정값 =====
   const R2_BASE_URL = "https://pub-f6d822e0d6204700a6988d82ac3533c1.r2.dev";
-  const MAX_CHECK = 250;
+  const WORKER_URL = "https://rough-haze-eb8f.freshkcm.workers.dev"; // ⚠️ 실제 Worker 주소로 교체해주세요
 
   const params = new URLSearchParams(window.location.search);
   const childId = params.get('child');
   const bookId  = params.get('book');
-
-  const IMAGE_FOLDER = R2_BASE_URL + "/Pages/" + childId + "/vol" + bookId;
-  const BGM_PATH = R2_BASE_URL + "/music/" + childId + "/vol" + bookId + "_bgm.mp3";
 
   if (!childId || !bookId) {
     document.getElementById('loadingMsg').textContent = '잘못된 접근입니다. 책장에서 다시 선택해주세요.';
@@ -116,73 +105,34 @@
     init();
   }
 
-  function checkImageExists(url) {
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.onload = () => resolve(true);
-      img.onerror = () => resolve(false);
-      img.src = url;
-    });
+  // ===== 새로 추가된 함수: 폴더 안의 파일 목록을 가져와서 정렬된 URL 배열로 반환 =====
+  async function getPageList(childId, bookId) {
+    const prefix = "Pages/" + childId + "/vol" + bookId + "/";
+    const listUrl = WORKER_URL + "/list?prefix=" + encodeURIComponent(prefix);
+
+    const response = await fetch(listUrl);
+    const fileNames = await response.json(); // Worker가 이미 정렬해서 보내줌
+
+    return fileNames.map(name => R2_BASE_URL + "/" + prefix + name);
   }
 
- const bgm = document.getElementById('bgmPlayer');
-bgm.src = BGM_PATH;
+  async function init() {
+    // Firestore에서 아이 이름만 가져오기 (페이지 수는 더 이상 Firestore에서 안 가져옴)
+    const docSnap = await getDoc(doc(db, "children", childId));
+    const childName = docSnap.exists() ? (docSnap.data().name || childId) : childId;
 
-// 자동 재생 시도 (실패해도 에러 없이 조용히 넘어가도록 처리)
-bgm.play().then(() => {
-  playPauseBtn.textContent = '⏸';
-}).catch(() => {
-  // 자동재생이 브라우저에 의해 차단된 경우 - 사용자가 버튼을 눌러야 함
-  playPauseBtn.textContent = '▶';
-});
+    document.getElementById('bookTitle').textContent = childName + " - 제 " + Number(bookId) + "권";
+    document.getElementById('backLink').href = "shelf.html?child=" + childId;
 
-async function detectTotalPages(folderUrl) {
-  const checks = [];
-  for (let i = 1; i <= MAX_CHECK; i++) {
-    const url = folderUrl + "/pages (" + i + ").png";
-    checks.push(checkImageExists(url));
-  }
-  const results = await Promise.all(checks); // 모두 동시에 확인
+    // ===== 수정된 부분: 기존 for문 대신, 목록 조회로 이미지 경로 가져오기 =====
+    const pageImages = await getPageList(childId, bookId);
+    const TOTAL_PAGES = pageImages.length;
 
-  let count = 0;
-  for (let i = 0; i < results.length; i++) {
-    if (results[i]) {
-      count = i + 1;
-    } else {
-      break; // 중간에 없는 게 나오면 멈춤 (연속된 파일 가정)
+    if (TOTAL_PAGES === 0) {
+      document.getElementById('loadingMsg').textContent = '이미지를 찾을 수 없습니다. 경로를 확인해주세요.';
+      return;
     }
-  }
-  return count;
-}
-async function init() {
-  // ✅ Firestore에서 한 번만 조회해서 이름 + 페이지 수 모두 가져오기
-  const docSnap = await getDoc(doc(db, "children", childId));
-  if (!docSnap.exists()) {
-    document.getElementById('loadingMsg').textContent = '아이 정보를 찾을 수 없습니다.';
-    return;
-  }
-
-  const childData = docSnap.data();
-  const childName = childData.name || childId;
-  const pageCounts = childData.pageCounts || [];
-  const TOTAL_PAGES = pageCounts[Number(bookId) - 1];
-
-  if (!TOTAL_PAGES) {
-    document.getElementById('loadingMsg').textContent = '페이지 정보가 없습니다. 관리자 페이지에서 먼저 확인해주세요.';
-    return;
-  }
-
-  document.getElementById('bookTitle').textContent = childName + " - 제 " + Number(bookId) + "권";
-  document.getElementById('backLink').href = "shelf.html?child=" + childId;
-if (!TOTAL_PAGES) {
-  document.getElementById('loadingMsg').textContent = '페이지 정보가 없습니다. 관리자 페이지에서 먼저 확인해주세요.';
-  return;
-}
-
-    const pageImages = [];
-    for (let i = 1; i <= TOTAL_PAGES; i++) {
-      pageImages.push(IMAGE_FOLDER + "/pages (" + i + ").png");
-    }
+    // ===== 수정된 부분 끝 =====
 
     const SPREAD_RATIO = 1040 / 735;
     const wrap = document.querySelector('.flip-wrap');
@@ -264,7 +214,6 @@ if (!TOTAL_PAGES) {
     }
 
     pageFlip.on('flip', () => {
-      console.log('현재 인덱스:', pageFlip.getCurrentPageIndex(), '전체 페이지:', TOTAL_PAGES);
       updateIndicator();
       updateViewport();
     });
@@ -287,10 +236,18 @@ if (!TOTAL_PAGES) {
       if (e.key === 'ArrowLeft') pageFlip.flipPrev();
     });
 
+    // ===== BGM =====
     const bgm = document.getElementById('bgmPlayer');
     const playPauseBtn = document.getElementById('playPauseBtn');
-    bgm.src = BGM_PATH;
+    bgm.src = R2_BASE_URL + "/Pages/" + childId + "/vol" + bookId + "_bgm.mp3";
     document.getElementById('musicTitle').textContent = "제 " + Number(bookId) + "권 배경음악";
+
+    bgm.play().then(() => {
+      playPauseBtn.textContent = '⏸';
+    }).catch(() => {
+      playPauseBtn.textContent = '▶';
+    });
+
     playPauseBtn.addEventListener('click', () => {
       if (bgm.paused) { bgm.play().catch(() => {}); playPauseBtn.textContent = '⏸'; }
       else { bgm.pause(); playPauseBtn.textContent = '▶'; }
