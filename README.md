@@ -1,234 +1,132 @@
-# 📖 우리 아이 일기장 — 프로젝트 매뉴얼
+# 📖 우리 아이 일기장 — 사용 설명서
 
-가족 전용 비공개 전자책(플립북) 웹사이트입니다. 아이의 성장일기 PDF를 이미지로 변환해 올리면, 책장에서 선택해 플립북처럼 넘겨볼 수 있습니다.
-
----
-
-## 1. 전체 구조 한눈에 보기
-[일반 사용자] [관리자]
-index.html (entry, 버튼 2개)
-├─ 📖 사진 보러가기 ├─ ⚙️ 관리자 모드
-│ ↓ │ ↓
-│ children.html (아이 선택) admin-login.html (이메일/비번 로그인)
-│ ↓ │ ↓
-│ shelf.html (책장, 권수별 표지) admin.html (관리자 전용 기능)
-│ ↓ ├─ 책 페이지 스캔
-│ viewer.html (플립북 뷰어) ├─ 아이 관리 (프로필/숨기기)
-│ └─ 책 표지 관리 (업로드/수정)
-
-### 역할 분담
-
-| 서비스 | 역할 |
-|---|---|
-| **GitHub Pages** | 웹사이트 코드(html/js) 호스팅 (무료) |
-| **Firebase Firestore** | 아이 정보, 권수, 페이지 수 등 "데이터" 저장 |
-| **Firebase Authentication** | 관리자 로그인 기능 |
-| **Cloudflare R2** | 사진, 음악 등 "대용량 파일" 저장소 |
-| **Cloudflare Worker** | R2에 파일을 업로드/목록조회 하도록 중계하는 서버 코드 |
+아이의 성장 앨범을 가족만 볼 수 있는 비공개 전자책(플립북) 웹사이트로 만든 프로젝트입니다. 이 문서는 "어떻게 만들어졌는지"와 "어떻게 사용/관리하는지"를 쉽게 설명합니다.
 
 ---
 
-## 2. 필요한 사이트 가입 목록
+## 1. 이게 뭔가요? (개념 소개)
 
-| 사이트 | 용도 | 링크 |
+쉽게 말하면 3가지를 연결해서 만든 서비스입니다.
+
+- 🏠 **집(웹사이트 화면)**: 사람들이 보는 화면 — GitHub에 올려둔 html 파일들
+- 📦 **창고(사진/음악 저장소)**: 사진과 음악 파일을 보관하는 곳 — Cloudflare R2
+- 📋 **명부(데이터 기록)**: 아이 이름, 몇 권까지 있는지 같은 정보를 적어두는 곳 — Firebase Firestore
+
+이 3가지가 서로 연결되어서, "집"의 화면이 "창고"에서 사진을 가져오고, "명부"를 보고 몇 권인지 판단하는 구조입니다.
+
+---
+
+## 2. 전체 그림 (화면이 어떻게 연결되는지)
+시작 화면
+│
+├── [📖 사진 보러가기] 를 누르면
+│ → 아이 선택 화면
+│ → 그 아이의 책장 화면 (권수만큼 책이 보임)
+│ → 책을 누르면 플립북이 열림 (페이지 넘기기 + 음악)
+│
+└── [⚙️ 관리자 모드] 를 누르면
+→ 로그인 화면 (이메일 + 비밀번호)
+→ 관리자 전용 화면
+- 사진 몇 장 올렸는지 확인하는 기능
+- 아이 정보 등록/수정 기능
+- 책 표지 사진 등록/수정 기능
+
+
+---
+
+## 3. 사용한 사이트/서비스 (가입이 필요한 곳)
+
+| 이름 | 역할 | 비용 |
 |---|---|---|
-| GitHub | 코드 저장 및 웹사이트 호스팅 | github.com |
-| Firebase | 데이터베이스 + 로그인 기능 | console.firebase.google.com |
-| Cloudflare | 사진/음악 저장소(R2) + 업로드 서버(Worker) | dash.cloudflare.com |
+| **GitHub** | 웹사이트 화면(코드)을 올려두는 곳 | 무료 |
+| **Firebase** | 아이 정보 저장 + 관리자 로그인 기능 | 무료 (사용량 적으면 계속 무료) |
+| **Cloudflare (R2)** | 사진/음악 파일을 저장하는 창고 | 신용카드 등록은 필요하나, 일정 용량까지 무료 |
 
 ---
 
-## 3. 처음부터 따라하기 (Step by Step)
+## 4. 처음부터 다시 만든다면 — 따라하기 순서
 
-### STEP 1. GitHub 저장소 만들기
+### 1단계. GitHub에 집(웹사이트) 만들기
 
-1. github.com 가입 및 로그인
-2. 우측 상단 `+` → `New repository`
-3. Repository name 입력 (예: `my-kids-diary`)
-4. **Public**으로 생성
-5. `Settings` → `Pages` → Source: `Deploy from a branch`, Branch: `main` / `(root)` 선택 → Save
-6. 발급된 주소 확인: `https://[내아이디].github.io/my-kids-diary/`
+1. github.com에서 회원가입
+2. 새 저장소(Repository) 만들기 — 이름은 자유롭게 (예: `my-kids-diary`)
+3. 저장소 설정(Settings) → Pages 메뉴에서 "공개 웹사이트 주소" 받기
+4. 이제 이 저장소 안에 html 파일들을 하나씩 올리면, 그게 바로 실제 웹사이트가 됩니다
 
-### STEP 2. Firebase 프로젝트 만들기
+### 2단계. Firebase에 명부(데이터 기록장) 만들기
 
-1. console.firebase.google.com 접속 → 로그인
-2. `프로젝트 추가` → 이름 입력 (예: `my-kids-diary`) → 생성
-3. 왼쪽 메뉴 → `Authentication` → `시작하기` → `이메일/비밀번호` 활성화
-4. `Authentication` → `Users` 탭 → `사용자 추가` → 관리자 이메일/비밀번호 등록
-5. 왼쪽 메뉴 → `Firestore Database` → `데이터베이스 만들기` → 위치: `asia-northeast3(서울)` → 테스트 모드로 시작
-6. 왼쪽 메뉴 → `프로젝트 설정`(⚙️) → `일반` → `내 앱` → 웹 앱(`</>`) 추가 → 아래 형태의 설정값 복사해두기
+1. Firebase 콘솔에서 새 프로젝트 만들기
+2. **Authentication** 기능을 켜서 "이메일 + 비밀번호 로그인" 방식 활성화
+3. 관리자로 쓸 이메일/비밀번호를 미리 등록
+4. **Firestore Database**라는 기능을 켜서 데이터 저장 공간 만들기
+5. 여기에 아이 정보(이름, 몇 권까지 있는지)를 기록해둘 예정
 
-```javascript
-const firebaseConfig = {
-  apiKey: "여기에 본인 값",
-  authDomain: "여기에 본인 값",
-  projectId: "여기에 본인 값",
-  storageBucket: "여기에 본인 값",
-  messagingSenderId: "여기에 본인 값",
-  appId: "여기에 본인 값"
-};
+### 3단계. Cloudflare에 창고(사진/음악 저장소) 만들기
 
-⚠️ 이 값은 모든 html 파일(index.html, shelf.html, viewer.html, admin.html, admin-login.html)에 동일하게 들어갑니다.
+1. Cloudflare 가입 → **R2**라는 저장소 기능 켜기
+2. 창고(버킷) 하나 만들기
+3. "외부에서 사진을 볼 수 있게" 공개 설정 켜기
+4. **Worker**라는 작은 심부름꾼 프로그램을 하나 만들어서, "사진을 올리는 것"과 "폴더 안에 뭐가 있는지 알려주는 것"을 담당시킴
 
-###STEP 3. Firestore에 아이 데이터 등록
+### 4단계. 화면(html 파일) 만들기 — GitHub에 올리기
 
-Firestore Database → 컬렉션 시작 → 컬렉션 ID: children
-문서 ID: child01 (직접 입력)
-필드 추가:
-name (string) : 예) "첫째 아들"
-bookCount (number) : 예) 19
-avatar (string) : 처음엔 빈 값
-pageCounts (array) : 처음엔 빈 배열 []
-STEP 4. Cloudflare R2 저장소 만들기
-dash.cloudflare.com 가입 → 로그인
-왼쪽 메뉴 → R2 → 결제 정보(신용카드) 등록 (무료 한도 10GB, 초과 전까지 과금 없음)
-Create bucket → 이름 입력 (예: my-kids-diary)
-버킷 → Settings → Public Development URL → Enable
-발급된 공개 주소 확인 (예: https://pub-xxxxxxxxxxxx.r2.dev)
-STEP 5. Cloudflare Worker 만들기 (파일 업로드/목록조회용 서버)
-Cloudflare 대시보드 → Workers & Pages → Create Worker
-아래 코드를 전체 붙여넣기
+아래 파일들을 각각 만들어서 GitHub에 올립니다. (구체적인 코드는 섹션 6 참고)
 
-export default {
-  async fetch(request, env) {
-    const url = new URL(request.url);
-    const corsHeaders = {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, PUT, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
-    };
-
-    if (request.method === 'OPTIONS') {
-      return new Response(null, { headers: corsHeaders });
-    }
-
-    // 폴더 안의 파일 목록 조회 (뷰어, 표지 목록용)
-    if (request.method === 'GET' && url.pathname === '/list') {
-      const prefix = url.searchParams.get('prefix');
-      const listed = await env.MY_BUCKET.list({ prefix: prefix });
-      const fileNames = listed.objects
-        .map(obj => obj.key.replace(prefix, ''))
-        .filter(name => name.length > 0)
-        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
-
-      return new Response(JSON.stringify(fileNames), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      });
-    }
-
-    // 파일 업로드 (관리자 페이지용)
-    if (request.method === 'PUT') {
-      const key = url.searchParams.get('key');
-      const body = await request.arrayBuffer();
-      await env.MY_BUCKET.put(key, body);
-      return new Response('업로드 완료', { status: 200, headers: corsHeaders });
-    }
-
-    return new Response('허용되지 않는 요청', { status: 405, headers: corsHeaders });
-  }
-}
-
-### STEP 4. R2 폴더/파일명 규칙
-
-버킷 루트
- └─ Pages/
-     ├─ child01/
-     │    ├─ profile.jpg                     ← 아이 프로필 사진 (jpg 고정)
-     │    ├─ vol01/
-     │    │    └─ (사진 파일들, png/jpg 자유, 파일명 자유)
-     │    ├─ vol02/
-     │    ├─ vol01_bgm.mp3                    ← 1권 배경음악
-     │    └─ covers/
-     │         ├─ bookcover01.jpg             ← 1권 표지
-     │         └─ bookcover02.jpg             ← 2권 표지
-     └─ child02/
-          └─ (동일 구조)
-
-"💡 본문 사진(vol01 폴더 안)은 파일명이 자유롭습니다. Worker의 "목록 조회" 기능이 폴더 안의 모든 파일을 가져와 이름 순서(숫자 포함 자연 정렬)로 보여주기 때문에, 스마트폰에서 찍은 날짜/시간 형식 파일명(20261205_102533.jpg)을 그대로 올려도 촬영 순서대로 자동 정렬됩니다."
-
-### STEP 5. 코드 파일 올리는 방법 (GitHub)
-회사/공용 PC에서 로컬 저장(DRM 등) 문제가 있다면, 아래처럼 GitHub 웹 화면에서 직접 작성/수정합니다.
-
-새 파일 만들기: 저장소 화면 → Add file → Create new file → 파일명 입력(index.html 등) → 코드 붙여넣기 → Commit changes
-파일 수정하기: 해당 파일 클릭 → 연필(✏️) 아이콘 → 수정 → Commit changes
-이미지/음악 업로드: 저장소 화면 → Add file → Upload files (단, 대용량 사진/음악은 GitHub가 아니라 R2에 올립니다)
-
-### STEP 6. 파일 구성 및 역할
-파일명
-역할
-로그인 필요
-index.html
-진입 화면 (사진 보러가기 / 관리자 모드 버튼)
-❌
-children.html
-아이 선택 화면
-❌
-shelf.html
-책장 (아이별 권수만큼 표지 표시)
-❌
-viewer.html
-플립북 뷰어 (페이지 넘기기, BGM)
-❌
-admin-login.html
-관리자 로그인 폼
--
-admin.html
-관리자 기능 (페이지 스캔/아이 관리/표지 관리)
-✅
-
-
-### STEP 7. 자주 겪는 문제 체크리스트
-증상
-확인할 것
-"불러오는 중"에서 멈춤
-F12 → Console 탭에서 빨간 오류 메시지 확인 (대부분 코드 문법 오류)
-이미지/음악이 안 보임
-① R2 Public URL이 Enabled 상태인지 ② 파일 경로/이름이 코드와 일치하는지 ③ 브라우저 캐시(강제새로고침 Ctrl+Shift+R)
-로그인 안 됨
-Authentication에서 이메일/비밀번호 방식이 Enabled인지, Authorized domains에 GitHub Pages 주소가 등록되어 있는지
-업로드 시 CORS 오류
-Worker 코드에 OPTIONS 처리와 CORS 헤더가 모든 응답에 포함되어 있는지, Deploy를 눌렀는지
-회사 PC에서 사진/업로드 테스트 안 됨
-회사망에서 R2/Worker 도메인이 차단된 경우가 많음 → 개인 PC/휴대폰으로 테스트
-
-
-### STEP 8. 보안 관련 주의사항
-Firestore, Storage 보안 규칙은 **테스트 모드(만료일 있음)**로 시작했습니다. 만료일 전에 아래처럼 "로그인한 사용자만 접근 가능"으로 변경해야 합니다.
-
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if request.auth != null;
-    }
-  }
-}
-
-Cloudflare R2의 Public Development URL은 URL을 아는 사람은 누구나 접근 가능합니다. 실제 아이 사진 운영 시에는 접근 제어를 추가로 고려해야 합니다.
-### STEP 9. 다음에 추가하면 좋은 기능 (TODO)
-
-음악(BGM) 파일 업로드 및 재생 테스트
-
-아이 프로필 사진도 "목록 조회 + 캐시 방지" 방식으로 통일
-
-책 표지 업로드 후 목록 자동 새로고침
-
-Firestore/Storage 보안 규칙 영구 적용
-
-
-
-
+- `index.html` — 시작 화면
+- `children.html` — 아이 선택 화면
+- `shelf.html` — 책장 화면
+- `viewer.html` — 책 넘겨보는 화면
+- `admin-login.html` — 관리자 로그인 화면
+- `admin.html` — 관리자 전용 기능 화면
 
 ---
 
-## 사용 방법
+## 5. 사진/음악은 어디에, 어떤 이름으로 올리나요?
+창고(R2) 구조
 
-1. GitHub 저장소 메인 화면 → `README.md` 파일 클릭 → 연필(✏️) 아이콘
-2. 기존 내용을 지우고 위 내용 전체를 복사해서 붙여넣기
-3. `Commit changes`
+Pages 폴더
+└─ child01 폴더 (아이 1명당 폴더 하나)
+├─ profile.jpg → 이 아이의 프로필 사진
+├─ vol01 폴더 → 1권에 들어갈 사진들 (이름은 자유롭게, 순서대로 올리면 자동 정렬됨)
+├─ vol01_bgm.mp3 → 1권을 볼 때 나오는 배경음악
+└─ covers 폴더
+├─ bookcover01.jpg → 1권 표지
+└─ bookcover02.jpg → 2권 표지
 
-이렇게 하면 저장소 메인 화면에 자동으로 이 매뉴얼이 보이게 됩니다. 민감한 실제 값(API 키, Worker 주소 등)은 "예시"로만 표시해뒀으니, 필요하시면 총명님만 보는 별도 메모장에 실제 값을 따로 기록해두시는 걸 추천드려요. 확인해보시고 수정하고 싶은 부분 있으면 알려주세요 😊
 
+👉 **중요한 장점**: 본문 사진은 파일 이름을 억지로 맞출 필요가 없습니다. 휴대폰에서 찍은 사진을 이름 그대로 올리면, 찍은 날짜/시간 순서대로 자동으로 정렬되어 보여집니다.
 
+---
 
+## 6. 코드는 어디서 수정하나요?
 
+회사 컴퓨터처럼 파일을 저장하기 어려운 환경이라면, **GitHub 홈페이지에서 직접** 코드를 쓰고 저장할 수 있습니다.
+
+- 새 파일 만들기: 저장소 화면 → "Add file" → "Create new file"
+- 기존 파일 고치기: 파일 클릭 → 연필 모양 아이콘 클릭 → 수정 → 저장(Commit)
+
+---
+
+## 7. 관리자 화면에서 할 수 있는 일
+
+| 기능 | 설명 |
+|---|---|
+| 📊 사진 개수 확인 | 특정 권에 사진이 몇 장 올라가 있는지 확인 |
+| 👶 아이 관리 | 아이 등록, 이름/권수 수정, 프로필 사진 교체, 필요시 "숨기기"(화면에서 안 보이게) |
+| 📚 책 표지 관리 | 권수별 표지 사진을 보고, 바로 새 사진으로 교체 |
+
+---
+
+## 8. 문제가 생겼을 때 확인하는 순서
+
+1. **화면이 안 뜨고 멈춰있다** → 키보드 F12를 눌러서 "Console" 탭에 빨간 글자 메시지가 있는지 확인
+2. **사진이 안 보인다** → 사진이 올라간 폴더 경로/파일명이 정확한지 확인, 화면을 강하게 새로고침(Ctrl+Shift+R)
+3. **로그인이 안 된다** → Firebase에서 로그인 기능이 켜져 있는지, 등록한 이메일/비밀번호가 맞는지 확인
+4. **회사 컴퓨터에서 사진이나 업로드가 안 된다** → 회사의 보안 설정 때문일 가능성이 높으니, 개인 휴대폰이나 집 컴퓨터로 다시 확인
+
+---
+
+## 9. 지금 꼭 기억해야 할 것
+
+- 지금 설정된 보안 규칙은 "테스트용"이라 **기한이 정해져** 있습니다. 기한이 지나기 전에, "로그인한 사람만 볼 수 있게" 정식 보안 설정으로 바꿔야 합니다. (언제, 어떻게 바꿀지는 별도로 안내받은 내용을 참고)
+- 사진이 저장된 창고 주소를 아는 사람은 이론적으로 접근할 수 있으니, 외부에 함부로 공유하지 않습니다.
