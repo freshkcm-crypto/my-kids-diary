@@ -50,6 +50,18 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
     console.log("오류 코드:", e.code, "메시지:", e.message);
     errorMsg.textContent = "오류: " + e.code;  // 임시로 실제 오류 코드를 화면에 표시
   }
+  // 기존 버튼 클릭 이벤트는 그대로 두고, 아래 코드를 추가
+document.getElementById('passwordInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    document.getElementById('loginBtn').click(); // 로그인 버튼 클릭을 그대로 실행
+  }
+});
+
+document.getElementById('emailInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    document.getElementById('loginBtn').click();
+  }
+});
 });
 </script>
 </body>
