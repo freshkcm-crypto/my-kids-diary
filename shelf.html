@@ -120,7 +120,7 @@
 
     for (let i = 1; i <= bookCount; i++) {
       const volNum = String(i).padStart(2, '0');
-      const coverUrl = "https://pub-f6d822e0d6204700a6988d82ac3533c1.r2.dev/Pages/" + childId + "/covers/bookcover" + volNum + ".jpg";
+      const coverUrl = "https://pub-f6d822e0d6204700a6988d82ac3533c1.r2.dev/Pages/" + childId + "/covers/bookcover" + volNum + ".jpg?t=
       const a = document.createElement('a');
       a.className = 'book-item';
       a.href = `viewer.html?child=${childId}&book=${volNum}`;
