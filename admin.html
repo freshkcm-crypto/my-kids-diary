@@ -74,17 +74,17 @@
     <button class="tab-btn" data-tab="covers">책 표지 관리</button>
   </div>
 
-  <!-- 탭 1: 페이지 수 스캔 -->
-  <div class="tab-content active" id="tab-pages">
-    <div class="section">
-      <h3>R2 페이지 수 자동 체크 &amp; 저장</h3>
-      <div class="rule-box">본문 이미지는 png 고정: Pages/[아이ID]/vol[권수]/pages (1~N).png</div>
-      <select id="coverChildId"></select>
-      <input type="text" id="bookIdInput" placeholder="권수 (예: 01)">
-      <button id="checkBtn">확인 및 저장</button>
-      <p class="result" id="result"></p>
-    </div>
+<!-- 탭 1: 페이지 수 스캔 -->
+<div class="tab-content active" id="tab-pages">
+  <div class="section">
+    <h3>R2 페이지 수 자동 체크 &amp; 저장</h3>
+    <div class="rule-box">본문 이미지는 png 고정: Pages/[아이ID]/vol[권수]/pages (1~N).png</div>
+    <select id="childIdInput"></select>  <!-- ✅ 원래 이름으로 수정 -->
+    <input type="text" id="bookIdInput" placeholder="권수 (예: 01)">
+    <button id="checkBtn">확인 및 저장</button>
+    <p class="result" id="result"></p>
   </div>
+</div>
 
   <!-- 탭 2: 아이 관리 -->
   <div class="tab-content" id="tab-children">
