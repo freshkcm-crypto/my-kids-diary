@@ -73,7 +73,7 @@
     <div class="section">
       <h3>R2 페이지 수 자동 체크 &amp; 저장</h3>
       <div class="rule-box">본문 이미지는 png 고정: Pages/[아이ID]/vol[권수]/pages (1~N).png</div>
-      <input type="text" id="childIdInput" placeholder="아이 ID (예: child01)">
+      <select id="coverChildId"></select>
       <input type="text" id="bookIdInput" placeholder="권수 (예: 01)">
       <button id="checkBtn">확인 및 저장</button>
       <p class="result" id="result"></p>
@@ -112,7 +112,7 @@
       <div class="rule-box">
         📌 표지는 jpg 고정: Pages/[아이ID]/covers/bookcover[2자리 권수].jpg
       </div>
-      <input type="text" id="coverChildId" placeholder="아이 ID (예: child01)">
+      <select id="coverChildId"></select>
       <button id="loadCoversBtn">표지 목록 불러오기</button>
       <div class="grid" id="coverGrid"></div>
     </div>
