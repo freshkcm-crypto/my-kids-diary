@@ -154,29 +154,26 @@ async function detectTotalPages(folderUrl) {
   }
   return count;
 }
-  async function init() {
-    let childName = childId;
-    try {
-      const docSnap = await getDoc(doc(db, "children", childId));
-      if (docSnap.exists()) childName = docSnap.data().name;
-    } catch (e) {}
+async function init() {
+  // ✅ Firestore에서 한 번만 조회해서 이름 + 페이지 수 모두 가져오기
+  const docSnap = await getDoc(doc(db, "children", childId));
+  if (!docSnap.exists()) {
+    document.getElementById('loadingMsg').textContent = '아이 정보를 찾을 수 없습니다.';
+    return;
+  }
 
-    document.getElementById('bookTitle').textContent = childName + " - 제 " + Number(bookId) + "권";
-    document.getElementById('backLink').href = "shelf.html?child=" + childId;
+  const childData = docSnap.data();
+  const childName = childData.name || childId;
+  const pageCounts = childData.pageCounts || [];
+  const TOTAL_PAGES = pageCounts[Number(bookId) - 1];
 
-// ✅ Firestore에서 즉시 가져오기
-const docSnap = await getDoc(doc(db, "children", childId));
+  if (!TOTAL_PAGES) {
+    document.getElementById('loadingMsg').textContent = '페이지 정보가 없습니다. 관리자 페이지에서 먼저 확인해주세요.';
+    return;
+  }
 
-if (!docSnap.exists()) {
-  document.getElementById('loadingMsg').textContent = '아이 정보를 찾을 수 없습니다.';
-  return;
-}
-
-const childData = docSnap.data();
-const childName = childData.name || childId;
-const pageCounts = childData.pageCounts || [];
-const TOTAL_PAGES = pageCounts[Number(bookId) - 1];
-
+  document.getElementById('bookTitle').textContent = childName + " - 제 " + Number(bookId) + "권";
+  document.getElementById('backLink').href = "shelf.html?child=" + childId;
 if (!TOTAL_PAGES) {
   document.getElementById('loadingMsg').textContent = '페이지 정보가 없습니다. 관리자 페이지에서 먼저 확인해주세요.';
   return;
