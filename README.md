@@ -70,7 +70,8 @@ const firebaseConfig = {
 
 ⚠️ 이 값은 모든 html 파일(index.html, shelf.html, viewer.html, admin.html, admin-login.html)에 동일하게 들어갑니다.
 
-STEP 3. Firestore에 아이 데이터 등록
+###STEP 3. Firestore에 아이 데이터 등록
+
 Firestore Database → 컬렉션 시작 → 컬렉션 ID: children
 문서 ID: child01 (직접 입력)
 필드 추가:
@@ -127,7 +128,7 @@ export default {
   }
 }
 
-4. R2 폴더/파일명 규칙
+### STEP 4. R2 폴더/파일명 규칙
 
 버킷 루트
  └─ Pages/
@@ -145,14 +146,14 @@ export default {
 
 "💡 본문 사진(vol01 폴더 안)은 파일명이 자유롭습니다. Worker의 "목록 조회" 기능이 폴더 안의 모든 파일을 가져와 이름 순서(숫자 포함 자연 정렬)로 보여주기 때문에, 스마트폰에서 찍은 날짜/시간 형식 파일명(20261205_102533.jpg)을 그대로 올려도 촬영 순서대로 자동 정렬됩니다."
 
-5. 코드 파일 올리는 방법 (GitHub)
+### STEP 5. 코드 파일 올리는 방법 (GitHub)
 회사/공용 PC에서 로컬 저장(DRM 등) 문제가 있다면, 아래처럼 GitHub 웹 화면에서 직접 작성/수정합니다.
 
 새 파일 만들기: 저장소 화면 → Add file → Create new file → 파일명 입력(index.html 등) → 코드 붙여넣기 → Commit changes
 파일 수정하기: 해당 파일 클릭 → 연필(✏️) 아이콘 → 수정 → Commit changes
 이미지/음악 업로드: 저장소 화면 → Add file → Upload files (단, 대용량 사진/음악은 GitHub가 아니라 R2에 올립니다)
 
-6. 파일 구성 및 역할
+### STEP 6. 파일 구성 및 역할
 파일명
 역할
 로그인 필요
@@ -176,7 +177,7 @@ admin.html
 ✅
 
 
-7. 자주 겪는 문제 체크리스트
+### STEP 7. 자주 겪는 문제 체크리스트
 증상
 확인할 것
 "불러오는 중"에서 멈춤
@@ -191,7 +192,7 @@ Worker 코드에 OPTIONS 처리와 CORS 헤더가 모든 응답에 포함되어 
 회사망에서 R2/Worker 도메인이 차단된 경우가 많음 → 개인 PC/휴대폰으로 테스트
 
 
-8. 보안 관련 주의사항
+### STEP 8. 보안 관련 주의사항
 Firestore, Storage 보안 규칙은 **테스트 모드(만료일 있음)**로 시작했습니다. 만료일 전에 아래처럼 "로그인한 사용자만 접근 가능"으로 변경해야 합니다.
 
 rules_version = '2';
@@ -204,7 +205,7 @@ service cloud.firestore {
 }
 
 Cloudflare R2의 Public Development URL은 URL을 아는 사람은 누구나 접근 가능합니다. 실제 아이 사진 운영 시에는 접근 제어를 추가로 고려해야 합니다.
-9. 다음에 추가하면 좋은 기능 (TODO)
+### STEP 9. 다음에 추가하면 좋은 기능 (TODO)
 
 음악(BGM) 파일 업로드 및 재생 테스트
 
