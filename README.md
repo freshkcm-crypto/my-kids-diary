@@ -149,3 +149,24 @@ Pages 폴더
 
 - 지금 설정된 보안 규칙은 "테스트용"이라 **기한이 정해져** 있습니다. 기한이 지나기 전에, "로그인한 사람만 볼 수 있게" 정식 보안 설정으로 바꿔야 합니다. (언제, 어떻게 바꿀지는 별도로 안내받은 내용을 참고)
 - 사진이 저장된 창고 주소를 아는 사람은 이론적으로 접근할 수 있으니, 외부에 함부로 공유하지 않습니다.
+
+
+## 10. 관련 주소
+
+재윤이일기장 사이트
+https://freshkcm-crypto.github.io/my-kids-diary/
+
+관리자 화면
+https://freshkcm-crypto.github.io/my-kids-diary/admin.html
+
+코드 관리
+https://github.com/freshkcm-crypto/my-kids-diary
+
+저장소 관리(사진, 음악, 등) - 클라우드 플레어 R2
+https://dash.cloudflare.com/087680f0887cb295b453265cec358530/r2/default/buckets/my-kids-diary
+
+데이터베이스 - 파이어베이스
+https://console.firebase.google.com/project/my-kids-diary-836c7/
+
+사진을 저장 또는 보여주는 워커 관리 - 클라우드 플레어 워커
+https://dash.cloudflare.com/087680f0887cb295b453265cec358530/workers/services/view/rough-haze-eb8f/production
