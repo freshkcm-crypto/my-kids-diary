@@ -15,11 +15,20 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: #2b2b2b; font-family: "Malgun Gothic", sans-serif; overflow: hidden; }
 
-  .top-bar {
-    position: fixed; top: 0; left: 0; right: 0; height: 56px;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 0 20px; background: rgba(0,0,0,0.55); color: #fff; z-index: 100;
-  }
+.top-bar {
+  position: fixed; top: 0; left: 0; right: 0;
+  min-height: 56px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 12px; background: rgba(0,0,0,0.55); color: #fff; z-index: 100;
+  flex-wrap: wrap; gap: 6px;
+}
+.book-title { font-size: clamp(12px, 3vw, 15px); }
+
+/* 좁은 화면 전용 조정 */
+@media (max-width: 480px) {
+  .flip-wrap { top: 100px; bottom: 70px; }  /* top-bar가 2줄이 될 수 있으니 여유 공간 확보 */
+  .music-bar { top: 100px; right: 10px; }
+}
   .top-bar a { color: #fff; text-decoration: none; font-size: 14px; font-weight: bold; }
 
   .music-bar {
@@ -215,6 +224,14 @@ function updateViewport() {
 
     function updateIndicator() {
       const current = pageFlip.getCurrentPageIndex();
+       // ===== 수정: 모바일이면 항상 1장씩 번호 표시 =====
+      if (isMobile) {
+        const label = String(current + 1);
+        document.getElementById('pageIndicator').textContent = label + " / " + TOTAL_PAGES;
+        slider.value = current + 1;
+      return;
+       }
+       // ===== 수정 끝 =====
       const mode = getSingleMode(current);
       let label;
       if (mode === 'cover') {
