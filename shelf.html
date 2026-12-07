@@ -34,11 +34,11 @@
 
   .shelf-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));  /* 90px → 110px로 키움 */
   justify-content: center;
   gap: clamp(20px, 4vw, 46px) clamp(14px, 3vw, 26px);
   padding: clamp(10px, 3vw, 20px) clamp(16px, 5vw, 40px) 80px;
-  max-width: 1200px;
+  max-width: 1400px;      /* 1200px → 1400px로 확장 */
   margin: 0 auto;
 }
 
@@ -69,7 +69,7 @@
   }
 
   .book-label {
-    display: block; margin-top: 8px; font-size: 13px; font-weight: bold;
+    display: block; margin-top: 8px; font-size: clamp(13px, 2.5vw, 16px); font-weight: bold;
     text-shadow: 1px 1px 2px rgba(255,255,255,0.6);
   }
 
