@@ -77,6 +77,17 @@
   margin: 0 auto;
 }
 
+   @media (max-width: 480px) {
+    .shelf-grid {
+      padding-top: 60px;
+    }
+  }
+
+  @media (min-width: 768px) {
+    body {
+      background-size: 150% auto;
+    }
+  }
   .book-item:hover .book-cover,
   .book-item:hover .book-cover-placeholder {
     transform: translateY(-10px) rotate(-1deg);
@@ -88,6 +99,8 @@
   }
 
   .empty-msg { text-align: center; color: #8a7256; font-size: 15px; margin-top: 60px; }
+
+ 
 </style>
 </head>
 <body>
