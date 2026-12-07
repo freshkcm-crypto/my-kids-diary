@@ -146,21 +146,25 @@
     const stage = document.getElementById('flipStage');
 
     function computeStageSize() {
-      const wrapH = wrap.clientHeight;
-      const wrapW = wrap.clientWidth;
-      let h = wrapH;
-      let w = h * SPREAD_RATIO;
-      if (w > wrapW) { w = wrapW; h = w / SPREAD_RATIO; }
-      stage.style.width = w + 'px';
-      stage.style.height = h + 'px';
-      return { w, h };
-    }
+  const ratio = isMobile ? (520 / 735) : SPREAD_RATIO; // 모바일은 단면 비율
+  const wrapH = wrap.clientHeight;
+  const wrapW = wrap.clientWidth;
+  let h = wrapH;
+  let w = h * ratio;
+  if (w > wrapW) { w = wrapW; h = w / ratio; }
+  stage.style.width = w + 'px';
+  stage.style.height = h + 'px';
+  return { w, h };
+}
 
     let stageSize = computeStageSize();
     let stageW = stageSize.w;
     let stageH = stageSize.h;
     viewport.style.height = stageH + 'px';
 
+    // init() 함수 안, StPageFlip 생성 코드 바로 위에 추가
+    const isMobile = window.innerWidth < 768; // 768px를 기준으로 모바일/PC 판단 (조정 가능)
+   
     const pageFlip = new St.PageFlip(document.getElementById('flipbook'), {
       width: 520,
       height: 735,
@@ -168,7 +172,7 @@
       minWidth: 260, maxWidth: 1600,
       minHeight: 368, maxHeight: 2200,
       showCover: true,
-      usePortrait: true,
+      usePortrait: isMobile,   // 모바일이면 true(1장씩), PC면 조건에 따라 자동
       maxShadowOpacity: 0.5,
       startPage: 0
     });
@@ -188,19 +192,25 @@
     }
 
     function updateViewport() {
-      const current = pageFlip.getCurrentPageIndex();
-      const mode = getSingleMode(current);
-      if (mode === 'cover') {
-        viewport.style.width = (stageW / 2) + 'px';
-        stage.style.left = (-stageW / 2) + 'px';
-      } else if (mode === 'last') {
-        viewport.style.width = (stageW / 2) + 'px';
-        stage.style.left = '0px';
-      } else {
-        viewport.style.width = stageW + 'px';
-        stage.style.left = '0px';
-      }
-    }
+  if (isMobile) {
+    viewport.style.width = stageW + 'px';
+    stage.style.left = '0px';
+    return;
+  }
+
+  const current = pageFlip.getCurrentPageIndex();
+  const mode = getSingleMode(current);
+  if (mode === 'cover') {
+    viewport.style.width = (stageW / 2) + 'px';
+    stage.style.left = (-stageW / 2) + 'px';
+  } else if (mode === 'last') {
+    viewport.style.width = (stageW / 2) + 'px';
+    stage.style.left = '0px';
+  } else {
+    viewport.style.width = stageW + 'px';
+    stage.style.left = '0px';
+  }
+}
 
     function updateIndicator() {
       const current = pageFlip.getCurrentPageIndex();
