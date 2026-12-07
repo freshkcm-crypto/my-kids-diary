@@ -11,20 +11,28 @@
 <title>우리 아이 일기장</title>
 <style>
   body {
-    margin: 0; height: 100vh;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    font-family: "Malgun Gothic", sans-serif;
-    background: linear-gradient(135deg, #fef9f0 0%, #f3e9d8 100%);
-    gap: 24px;
-  }
-  h1 { color: #5a3b26; margin-bottom: 20px; }
-  .btn {
-    padding: 18px 50px; font-size: 18px; border-radius: 10px;
-    border: none; cursor: pointer; text-decoration: none; display: inline-block;
-    text-align: center; width: 220px;
-  }
-  .btn-main { background: #5a3b26; color: #fff; }
-  .btn-admin { background: #fff; color: #5a3b26; border: 2px solid #5a3b26; }
+  margin: 0; height: 100vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-family: "Malgun Gothic", sans-serif;
+  background: linear-gradient(135deg, #fef9f0 0%, #f3e9d8 100%);
+  gap: clamp(16px, 4vw, 24px);
+  padding: 20px;
+}
+h1 {
+  color: #5a3b26;
+  margin-bottom: 20px;
+  font-size: clamp(28px, 8vw, 48px);   /* 화면 크기에 따라 28px~48px 사이로 자동 조절 */
+  text-align: center;
+}
+.btn {
+  padding: clamp(14px, 3vw, 18px) clamp(30px, 10vw, 50px);
+  font-size: clamp(16px, 4vw, 20px);
+  border-radius: 10px;
+  border: none; cursor: pointer; text-decoration: none; display: inline-block;
+  text-align: center; width: min(80vw, 280px);
+}
+.btn-main { background: #5a3b26; color: #fff; }
+.btn-admin { background: #fff; color: #5a3b26; border: 2px solid #5a3b26; }
 </style>
 </head>
 <body>
