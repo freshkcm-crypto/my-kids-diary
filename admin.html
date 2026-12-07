@@ -269,6 +269,7 @@
 
     snapshot.forEach(docSnap => {
       const c = docSnap.data();
+      const isVisible = c.visible !== false;
       const card = document.createElement('div');
       card.className = 'card';
       card.innerHTML = `
