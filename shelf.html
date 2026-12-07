@@ -18,7 +18,7 @@
     background-image: url('https://pub-f6d822e0d6204700a6988d82ac3533c1.r2.dev/Pages/assets/shelf-bg.png');
     background-repeat: no-repeat; /* ← repeat-y 에서 이걸로만 변경 */
     background-size: 100% auto; /* ← 120% 600px 에서 이걸로만 변경 (화면 폭에 맞춰 비율대로 늘어남) */
-    background-position: top 150px center; /* ← -150px 오프셋 제거 (1번만 보이니 밀어낼 필요 없음) */
+    background-position: top 250px center; /* ← -150px 오프셋 제거 (1번만 보이니 밀어낼 필요 없음) */
     min-height: 100vh;
   }
 
@@ -45,10 +45,10 @@
 
   .shelf-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));  /* 90px → 110px로 키움 */
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));  /* 90px → 110px로 키움 */
   justify-content: center;
-  gap: clamp(20px, 4vw, 46px) clamp(14px, 3vw, 26px);
-  padding: clamp(10px, 3vw, 20px) clamp(16px, 5vw, 40px) 80px;
+  gap: clamp(24px, 5vw, 50px) clamp(16px, 4vw, 30px);
+  padding: clamp(20px, 5vw, 40px) clamp(20px, 6vw, 60px) 100px;
   max-width: 1400px;      /* 1200px → 1400px로 확장 */
   margin: 0 auto;
 }
@@ -72,7 +72,13 @@
     margin: 0 auto;
     transition: transform 0.15s ease;
   }
-  .book-cover-placeholder .book-icon { font-size: 36px; }
+  
+ .book-cover, .book-cover-placeholder {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  height: auto;
+  margin: 0 auto;
+}
 
   .book-item:hover .book-cover,
   .book-item:hover .book-cover-placeholder {
