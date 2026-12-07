@@ -139,17 +139,16 @@
       return;
     }
     // ===== 수정된 부분 끝 =====
+const SPREAD_RATIO = 1040 / 735;
+const wrap = document.querySelector('.flip-wrap');
+const viewport = document.getElementById('flipViewport');
+const stage = document.getElementById('flipStage');
 
-    const SPREAD_RATIO = 1040 / 735;
-    const wrap = document.querySelector('.flip-wrap');
-    const viewport = document.getElementById('flipViewport');
-    const stage = document.getElementById('flipStage');
-   
-    // init() 함수 안, StPageFlip 생성 코드 바로 위에 추가
-    const isMobile = window.innerWidth < 768; // 768px를 기준으로 모바일/PC 판단 (조정 가능)
-   
-    function computeStageSize() {
-  const ratio = isMobile ? (520 / 735) : SPREAD_RATIO; // 모바일은 단면 비율
+// ✅ isMobile을 가장 먼저 선언 (computeStageSize보다 앞으로 이동)
+const isMobile = window.innerWidth < 768;
+
+function computeStageSize() {
+  const ratio = isMobile ? (520 / 735) : SPREAD_RATIO;
   const wrapH = wrap.clientHeight;
   const wrapW = wrap.clientWidth;
   let h = wrapH;
@@ -160,45 +159,45 @@
   return { w, h };
 }
 
-    let stageSize = computeStageSize();
-    let stageW = stageSize.w;
-    let stageH = stageSize.h;
-    viewport.style.height = stageH + 'px';
+let stageSize = computeStageSize();
+let stageW = stageSize.w;
+let stageH = stageSize.h;
+viewport.style.height = stageH + 'px';
 
+const pageFlip = new St.PageFlip(document.getElementById('flipbook'), {
+  width: 520,
+  height: 735,
+  size: 'stretch',
+  minWidth: 260, maxWidth: 1600,
+  minHeight: 368, maxHeight: 2200,
+  showCover: true,
+  usePortrait: isMobile,
+  maxShadowOpacity: 0.5,
+  startPage: 0
+});
 
-   
-    const pageFlip = new St.PageFlip(document.getElementById('flipbook'), {
-      width: 520,
-      height: 735,
-      size: 'stretch',
-      minWidth: 260, maxWidth: 1600,
-      minHeight: 368, maxHeight: 2200,
-      showCover: true,
-      usePortrait: isMobile,   // 모바일이면 true(1장씩), PC면 조건에 따라 자동
-      maxShadowOpacity: 0.5,
-      startPage: 0
-    });
+pageFlip.loadFromImages(pageImages);
+document.getElementById('loadingMsg').style.display = 'none';
 
-    pageFlip.loadFromImages(pageImages);
-    document.getElementById('loadingMsg').style.display = 'none';
+const slider = document.getElementById('pageSlider');
+slider.max = TOTAL_PAGES;
 
-    const slider = document.getElementById('pageSlider');
-    slider.max = TOTAL_PAGES;
+function getSingleMode(currentIndex) {
+  if (currentIndex === 0) return 'cover';
+  const remainingAfterCover = TOTAL_PAGES - 1;
+  const isLastAlone = (currentIndex === TOTAL_PAGES - 1) && (remainingAfterCover % 2 === 1);
+  if (isLastAlone) return 'last';
+  return null;
+}
 
-    function getSingleMode(currentIndex) {
-      if (currentIndex === 0) return 'cover';
-      const remainingAfterCover = TOTAL_PAGES - 1;
-      const isLastAlone = (currentIndex === TOTAL_PAGES - 1) && (remainingAfterCover % 2 === 1);
-      if (isLastAlone) return 'last';
-      return null;
-    }
-
-    function updateViewport() {
+function updateViewport() {
   if (isMobile) {
     viewport.style.width = stageW + 'px';
     stage.style.left = '0px';
     return;
   }
+  // ... 이하 기존 코드 계속
+
 
   const current = pageFlip.getCurrentPageIndex();
   const mode = getSingleMode(current);
