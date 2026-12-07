@@ -144,7 +144,10 @@
     const wrap = document.querySelector('.flip-wrap');
     const viewport = document.getElementById('flipViewport');
     const stage = document.getElementById('flipStage');
-
+   
+    // init() 함수 안, StPageFlip 생성 코드 바로 위에 추가
+    const isMobile = window.innerWidth < 768; // 768px를 기준으로 모바일/PC 판단 (조정 가능)
+   
     function computeStageSize() {
   const ratio = isMobile ? (520 / 735) : SPREAD_RATIO; // 모바일은 단면 비율
   const wrapH = wrap.clientHeight;
@@ -162,8 +165,7 @@
     let stageH = stageSize.h;
     viewport.style.height = stageH + 'px';
 
-    // init() 함수 안, StPageFlip 생성 코드 바로 위에 추가
-    const isMobile = window.innerWidth < 768; // 768px를 기준으로 모바일/PC 판단 (조정 가능)
+
    
     const pageFlip = new St.PageFlip(document.getElementById('flipbook'), {
       width: 520,
