@@ -304,6 +304,15 @@ document.querySelectorAll('[data-visible-id]').forEach(btn => {
     });
   }
 
+ document.querySelectorAll('.visibility-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const childId = btn.dataset.visibleId;
+    const currentlyVisible = btn.dataset.visible === 'true';
+    await updateDoc(doc(db, "children", childId), { visible: !currentlyVisible });
+    loadChildGrid();
+  });
+});
+
   async function openEditPanel(childId) {
     const panel = document.getElementById('editPanel');
     panel.style.display = 'block';
