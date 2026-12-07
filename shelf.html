@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
  <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#5a3b26">
  <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,7 +18,7 @@
     background-color: #f0ece4;
     background-image: url('https://pub-f6d822e0d6204700a6988d82ac3533c1.r2.dev/Pages/assets/shelf-bg.png');
     background-repeat: no-repeat; /* ← repeat-y 에서 이걸로만 변경 */
-    background-size: 100% auto; /* ← 120% 600px 에서 이걸로만 변경 (화면 폭에 맞춰 비율대로 늘어남) */
+    background-size: 100% 100%; /* ← 120% 600px 에서 이걸로만 변경 (화면 폭에 맞춰 비율대로 늘어남) */
     background-position: top 250px center; /* ← -150px 오프셋 제거 (1번만 보이니 밀어낼 필요 없음) */
     min-height: 100vh;
   }
@@ -94,7 +95,7 @@
 </style>
 </head>
 <body>
-
+ <div class="shelf-page-wrap" id="shelfPageWrap">
   <div class="top-bar">
     <a href="entry.html" style="display:inline-block; position:fixed; top:16px; left:16px; color:#5a3b26; text-decoration:none; font-weight:bold; font-size:16px; padding:10px 16px; background:rgba(255,255,255,0.7); border-radius:8px; min-height:44px; box-sizing:border-box; display:flex; align-items:center; z-index:50;">&lt; 아이선택으로</a>
     <div></div>
