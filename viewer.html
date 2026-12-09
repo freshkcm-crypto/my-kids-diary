@@ -154,7 +154,7 @@ const viewport = document.getElementById('flipViewport');
 const stage = document.getElementById('flipStage');
 
 // ✅ isMobile을 가장 먼저 선언 (computeStageSize보다 앞으로 이동)
-const isMobile = window.innerWidth < 768;
+const isMobile = window.innerHeight > window.innerWidth;
 
 function computeStageSize() {
   const ratio = isMobile ? (520 / 735) : SPREAD_RATIO;
@@ -255,6 +255,14 @@ function updateViewport() {
     updateIndicator();
     updateViewport();
 
+    window.addEventListener('resize', () => {
+      const newIsMobile = window.innerHeight > window.innerWidth;
+      if (newIsMobile !== isMobile) {
+        // 모바일/PC 상태가 바뀌면 페이지를 새로 고쳐서 레이아웃을 다시 계산
+        location.reload();
+      }
+    });
+   
     window.addEventListener('resize', () => {
       const size = computeStageSize();
       stageW = size.w; stageH = size.h;
