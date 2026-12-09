@@ -157,7 +157,7 @@ const stage = document.getElementById('flipStage');
 const isMobile = window.innerHeight > window.innerWidth;
 
 function computeStageSize() {
-  const ratio = isMobile ? (520 / 735) : SPREAD_RATIO;
+  const ratio = SPREAD_RATIO;   // ← isMobile 조건 제거, 항상 같은 비율로 계산
   const wrapH = wrap.clientHeight;
   const wrapW = wrap.clientWidth;
   let h = wrapH;
