@@ -380,6 +380,10 @@ document.getElementById('loadCoversBtn').addEventListener('click', async () => {
   if (!childId) { alert("아이 ID를 선택해주세요."); return; }
   currentCoverChildId = childId;
 
+  // ===== 추가: Firestore에서 bookCount 가져오기 =====
+  const childDocSnap = await getDoc(doc(db, "children", childId));
+  const bookCount = childDocSnap.exists() ? (childDocSnap.data().bookCount || 0) : 0;
+
   const prefix = "Pages/" + childId + "/covers/";
   const listUrl = WORKER_URL + "/list?prefix=" + encodeURIComponent(prefix);
   const response = await fetch(listUrl);
@@ -388,7 +392,12 @@ document.getElementById('loadCoversBtn').addEventListener('click', async () => {
   const grid = document.getElementById('coverGrid');
   grid.innerHTML = "";
 
-  for (let i = 1; i <= 19; i++) {
+  if (bookCount === 0) {
+    grid.innerHTML = "<p style='color:#aaa;'>등록된 권수가 없습니다. (bookCount: 0)</p>";
+    return;
+  }
+
+  for (let i = 1; i <= bookCount; i++) {   // ← 19 대신 bookCount로 변경
     const volNum = String(i).padStart(2, '0');
     const matchedFile = fileNames.find(name => name.includes(volNum));
     const card = document.createElement('div');
