@@ -144,7 +144,7 @@
       height: 500,
       size: 'stretch',
       minWidth: 200,
-      maxWidth: 1000,
+      maxWidth: isMobile ? 360 : 1000,   // ← 모바일이면 최대 폭을 아주 좁게 강제 제한
       minHeight: 300,
       maxHeight: 1500,
       showCover: false,
