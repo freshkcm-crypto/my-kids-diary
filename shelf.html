@@ -76,6 +76,11 @@
   text-shadow: 1px 1px 2px rgba(255,255,255,0.6);
   font-size: clamp(15px, 2.5vw, 16px);
   order: -1;                /* ★ 핵심: 순서를 맨 앞으로 당김 */
+ /* ===== 추가: 흰색 배경으로 가독성 높이기 ===== */
+  background: rgba(255, 255, 255, 0.85);
+  padding: 4px 10px;
+  border-radius: 6px;
+  display: inline-block;   /* 글자 크기만큼만 배경이 적용되도록 */
 }
 
   .empty-msg { text-align: center; color: #8a7256; font-size: 15px; margin-top: 60px; }
