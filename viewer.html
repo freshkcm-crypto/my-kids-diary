@@ -174,8 +174,8 @@ let stageH = stageSize.h;
 viewport.style.height = stageH + 'px';
 
 const pageFlip = new St.PageFlip(document.getElementById('flipbook'), {
-  width: 520,
-  height: 735,
+  width: isMobile ? 350 : 520,     // 모바일이면 더 좁게 설정
+  height: isMobile ? 495 : 735,    // 520:735 비율 유지하면서 더 작은 기준값
   size: 'stretch',
   minWidth: 260, maxWidth: 1600,
   minHeight: 368, maxHeight: 2200,
