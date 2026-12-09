@@ -120,31 +120,36 @@
     return fileNames.map(name => R2_BASE_URL + "/" + prefix + name);
   }
 
-  // ===== 모바일 전용: StPageFlip 없이 직접 만든 1장씩 넘기는 뷰어 =====
-  function renderSimpleMobileViewer(pageImages) {
-    const flipbookEl = document.getElementById('flipbook');
-    let currentPage = 0;
+function renderSimpleMobileViewer(pageImages) {
+  const flipbookEl = document.getElementById('flipbook');
+  const slider = document.getElementById('pageSlider');
+  const indicator = document.getElementById('pageIndicator');
+  let currentPage = 0;
+  const totalPages = pageImages.length;
 
-    function render() {
-      flipbookEl.innerHTML = `<img src="${pageImages[currentPage]}">`;
-      document.getElementById('pageIndicator').textContent = (currentPage + 1) + " / " + pageImages.length;
-      document.getElementById('pageSlider').value = currentPage + 1;
-    }
-
-    document.getElementById('prevBtn').onclick = () => {
-      if (currentPage > 0) { currentPage--; render(); }
-    };
-    document.getElementById('nextBtn').onclick = () => {
-      if (currentPage < pageImages.length - 1) { currentPage++; render(); }
-    };
-    document.getElementById('pageSlider').max = pageImages.length;
-    document.getElementById('pageSlider').oninput = (e) => {
-      currentPage = Number(e.target.value) - 1;
-      render();
-    };
-
-    render();
+  function render() {
+    flipbookEl.innerHTML = `<img src="${pageImages[currentPage]}">`;
+    indicator.textContent = (currentPage + 1) + " / " + totalPages;
+    slider.value = currentPage + 1;
   }
+
+  slider.min = 1;
+  slider.max = totalPages;
+  slider.value = 1;
+
+  document.getElementById('prevBtn').onclick = () => {
+    if (currentPage > 0) { currentPage--; render(); }
+  };
+  document.getElementById('nextBtn').onclick = () => {
+    if (currentPage < totalPages - 1) { currentPage++; render(); }
+  };
+  slider.oninput = (e) => {
+    currentPage = Number(e.target.value) - 1;
+    render();
+  };
+
+  render();
+}
 
   // ===== PC 전용: 기존 StPageFlip 방식 =====
   function renderDesktopViewer(pageImages) {
