@@ -200,12 +200,12 @@ function getSingleMode(currentIndex) {
 }
 
 function updateViewport() {
+  console.log('isMobile:', isMobile, 'stageW:', stageW, 'stageH:', stageH, 'flipbookWidth:', document.getElementById('flipbook').offsetWidth);
   if (isMobile) {
     viewport.style.width = stageW + 'px';
     stage.style.left = '0px';
     return;
   }
-  // ... 이하 기존 코드 계속
 
 
   const current = pageFlip.getCurrentPageIndex();
