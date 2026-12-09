@@ -173,6 +173,9 @@ let stageW = stageSize.w;
 let stageH = stageSize.h;
 viewport.style.height = stageH + 'px';
 
+// 추가: 약간의 지연을 줘서 .flip-stage 크기가 완전히 반영된 후 StPageFlip 생성
+await new Promise(resolve => setTimeout(resolve, 50));
+
 const pageFlip = new St.PageFlip(document.getElementById('flipbook'), {
   width: isMobile ? 350 : 520,     // 모바일이면 더 좁게 설정
   height: isMobile ? 495 : 735,    // 520:735 비율 유지하면서 더 작은 기준값
