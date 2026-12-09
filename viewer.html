@@ -209,12 +209,16 @@ function updateViewport() {
   console.log('isMobile:', isMobile, 'stageW:', stageW, 'stageH:', stageH, 'flipbookWidth:', document.getElementById('flipbook').offsetWidth);
  
   if (isMobile) {
-    viewport.style.width = stageW + 'px';
+   // 모바일에서는 창문/무대 커스텀 로직을 쓰지 않고, 전체를 StPageFlip에 맡김
+    viewport.style.width = '100%';
+    viewport.style.height = '100%';
+    stage.style.width = '100%';
+    stage.style.height = '100%';
     stage.style.left = '0px';
     return;
   }
 
-
+  // PC는 기존 로직 그대로 유지
   const current = pageFlip.getCurrentPageIndex();
   const mode = getSingleMode(current);
   if (mode === 'cover') {
@@ -272,10 +276,11 @@ function updateViewport() {
       const newIsMobile = window.innerHeight > window.innerWidth;
       if (newIsMobile !== isMobile) {
         // 모바일/PC 상태가 바뀌면 페이지를 새로 고쳐서 레이아웃을 다시 계산
-        location.reload();
+        //location.reload(); // not used
       }
     });
-   
+
+      // 가로세로 비율이 달라질 경 레이아웃을 다시 계산
     window.addEventListener('resize', () => {
       const size = computeStageSize();
       stageW = size.w; stageH = size.h;
