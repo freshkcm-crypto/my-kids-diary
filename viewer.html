@@ -262,6 +262,12 @@ function updateViewport() {
     updateIndicator();
     updateViewport();
 
+   // ===== 수정: 초기 호출에 지연을 줌 =====
+  setTimeout(() => {
+    updateIndicator();
+    updateViewport();
+  }, 300);  // 0.3초 후 실행 (StPageFlip이 완전히 로딩된 후)
+   
     window.addEventListener('resize', () => {
       const newIsMobile = window.innerHeight > window.innerWidth;
       if (newIsMobile !== isMobile) {
