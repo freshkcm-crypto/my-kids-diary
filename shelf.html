@@ -61,16 +61,22 @@
     transition: transform 0.15s ease;
   }
 
-  .book-item:hover .book-cover,
-  .book-item:hover .book-cover-placeholder {
-    transform: translateY(-10px) rotate(-1deg);
-  }
+.book-item {
+  text-decoration: none;
+  text-align: center;
+  color: #3d2b1a;
+  display: flex;
+  flex-direction: column;
+}
 
-  .book-label {
-    display: block; margin-top: 8px; font-weight: bold;
-    text-shadow: 1px 1px 2px rgba(255,255,255,0.6);
-    font-size: clamp(13px, 2.5vw, 16px);
-  }
+.book-label {
+  display: block;
+  margin-bottom: 8px;      /* margin-top → margin-bottom으로 변경 */
+  font-weight: bold;
+  text-shadow: 1px 1px 2px rgba(255,255,255,0.6);
+  font-size: clamp(13px, 2.5vw, 16px);
+  order: -1;                /* ★ 핵심: 순서를 맨 앞으로 당김 */
+}
 
   .empty-msg { text-align: center; color: #8a7256; font-size: 15px; margin-top: 60px; }
 
