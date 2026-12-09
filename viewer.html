@@ -203,7 +203,11 @@ function getSingleMode(currentIndex) {
 }
 
 function updateViewport() {
+  const flipbookEl = document.getElementById('flipbook');
+  console.log('flipbook 실제 크기:', flipbookEl.offsetWidth, flipbookEl.offsetHeight);
+  console.log('flipbook 안의 실제 페이지 요소 개수:', flipbookEl.querySelectorAll('.page, .stf__item').length);
   console.log('isMobile:', isMobile, 'stageW:', stageW, 'stageH:', stageH, 'flipbookWidth:', document.getElementById('flipbook').offsetWidth);
+ 
   if (isMobile) {
     viewport.style.width = stageW + 'px';
     stage.style.left = '0px';
