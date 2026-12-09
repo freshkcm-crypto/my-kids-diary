@@ -10,7 +10,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>우리 아이 일기장</title>
-<script src="https://cdn.jsdelivr.net/npm/page-flip@latest/dist/js/page-flip.browser.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: #2b2b2b; font-family: "Malgun Gothic", sans-serif; overflow: hidden; }
@@ -33,7 +33,6 @@
   .music-bar button { background: none; border: none; color: #fff; font-size: 18px; cursor: pointer; }
   .music-title { font-size: 12px; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-  /* ===== 단순화된 플립북 영역 (창문/무대 레이어 제거) ===== */
   .flip-wrap {
     position: fixed; top: 90px; bottom: 60px; left: 0; right: 0;
     display: flex; align-items: center; justify-content: center;
@@ -43,6 +42,7 @@
     max-width: 500px;
     height: 80vh;
   }
+  #flipbook img { width: 100%; height: 100%; object-fit: contain; }
 
   .bottom-bar {
     position: fixed; bottom: 0; left: 0; right: 0; height: 60px;
@@ -70,7 +70,6 @@
   </div>
   <audio id="bgmPlayer" loop autoplay></audio>
 
-  <!-- ===== 단순화: flip-viewport, flip-stage 레이어 제거, flipbook만 직접 배치 ===== -->
   <div class="flip-wrap">
     <div id="flipbook"></div>
   </div>
@@ -121,40 +120,49 @@
     return fileNames.map(name => R2_BASE_URL + "/" + prefix + name);
   }
 
-  async function init() {
-    const docSnap = await getDoc(doc(db, "children", childId));
-    const childName = docSnap.exists() ? (docSnap.data().name || childId) : childId;
+  // ===== 모바일 전용: StPageFlip 없이 직접 만든 1장씩 넘기는 뷰어 =====
+  function renderSimpleMobileViewer(pageImages) {
+    const flipbookEl = document.getElementById('flipbook');
+    let currentPage = 0;
 
-    document.getElementById('bookTitle').textContent = childName + " - 제 " + Number(bookId) + "권";
-    document.getElementById('backLink').href = "shelf.html?child=" + childId;
-
-    const pageImages = await getPageList(childId, bookId);
-    const TOTAL_PAGES = pageImages.length;
-
-    if (TOTAL_PAGES === 0) {
-      document.getElementById('loadingMsg').textContent = '이미지를 찾을 수 없습니다. 경로를 확인해주세요.';
-      return;
+    function render() {
+      flipbookEl.innerHTML = `<img src="${pageImages[currentPage]}">`;
+      document.getElementById('pageIndicator').textContent = (currentPage + 1) + " / " + pageImages.length;
+      document.getElementById('pageSlider').value = currentPage + 1;
     }
 
-    const isMobile = window.innerHeight > window.innerWidth;
+    document.getElementById('prevBtn').onclick = () => {
+      if (currentPage > 0) { currentPage--; render(); }
+    };
+    document.getElementById('nextBtn').onclick = () => {
+      if (currentPage < pageImages.length - 1) { currentPage++; render(); }
+    };
+    document.getElementById('pageSlider').max = pageImages.length;
+    document.getElementById('pageSlider').oninput = (e) => {
+      currentPage = Number(e.target.value) - 1;
+      render();
+    };
 
-    // ===== 핵심: 복잡한 레이어 없이, StPageFlip 혼자 판단하게 맡김 =====
+    render();
+  }
+
+  // ===== PC 전용: 기존 StPageFlip 방식 =====
+  function renderDesktopViewer(pageImages) {
+    const TOTAL_PAGES = pageImages.length;
+
     const pageFlip = new St.PageFlip(document.getElementById('flipbook'), {
-      width: 350,
-      height: 500,
+      width: 520,
+      height: 735,
       size: 'stretch',
-      minWidth: 200,
-      maxWidth: 1000,   
-      minHeight: 300,
-      maxHeight: 1500,
-      showCover: false,
-      usePortrait: isMobile,
+      minWidth: 260, maxWidth: 1600,
+      minHeight: 368, maxHeight: 2200,
+      showCover: true,
+      usePortrait: false,
       maxShadowOpacity: 0.5,
       startPage: 0
     });
 
     pageFlip.loadFromImages(pageImages);
-    document.getElementById('loadingMsg').style.display = 'none';
 
     const slider = document.getElementById('pageSlider');
     slider.max = TOTAL_PAGES;
@@ -175,6 +183,33 @@
       if (e.key === 'ArrowRight') pageFlip.flipNext();
       if (e.key === 'ArrowLeft') pageFlip.flipPrev();
     });
+  }
+
+  async function init() {
+    const docSnap = await getDoc(doc(db, "children", childId));
+    const childName = docSnap.exists() ? (docSnap.data().name || childId) : childId;
+
+    document.getElementById('bookTitle').textContent = childName + " - 제 " + Number(bookId) + "권";
+    document.getElementById('backLink').href = "shelf.html?child=" + childId;
+
+    const pageImages = await getPageList(childId, bookId);
+    const TOTAL_PAGES = pageImages.length;
+
+    if (TOTAL_PAGES === 0) {
+      document.getElementById('loadingMsg').textContent = '이미지를 찾을 수 없습니다. 경로를 확인해주세요.';
+      return;
+    }
+
+    document.getElementById('loadingMsg').style.display = 'none';
+
+    const isMobile = window.innerHeight > window.innerWidth;
+
+    // ===== 핵심: 모바일/PC 분기 =====
+    if (isMobile) {
+      renderSimpleMobileViewer(pageImages);
+    } else {
+      renderDesktopViewer(pageImages);
+    }
 
     // ===== BGM =====
     const bgm = document.getElementById('bgmPlayer');
