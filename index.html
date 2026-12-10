@@ -15,35 +15,45 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     font-family: "Malgun Gothic", sans-serif;
     background: linear-gradient(135deg, #fef9f0 0%, #f3e9d8 100%);
-    gap: clamp(20px, 5vw, 28px);
+    gap: 20px;
     padding: 20px;
   }
   h1 {
     color: #5a3b26;
     margin-bottom: 20px;
-    font-size: clamp(32px, 9vw, 48px);
+    font-size: 32px;
     text-align: center;
   }
   .btn {
-    padding: clamp(16px, 4vw, 20px) clamp(30px, 8vw, 50px);
-    font-size: clamp(20px, 6vw, 24px);
+    padding: 16px 30px;
+    font-size: 18px;
     font-weight: bold;
     border-radius: 12px;
     border: none;
     cursor: pointer;
     text-decoration: none;
-
-    /* ===== 핵심 수정: flex로 글자를 정확히 중앙 정렬 ===== */
     display: flex;
     align-items: center;
     justify-content: center;
-
-    width: min(85vw, 320px);
-    min-height: 60px;
+    width: 85vw;
+    max-width: 320px;
+    min-height: 56px;
     box-sizing: border-box;
   }
   .btn-main { background: #5a3b26; color: #fff; }
   .btn-admin { background: #fff; color: #5a3b26; border: 2px solid #5a3b26; }
+
+  /* ===== 세로가 긴 화면 (일반적인 모바일 세로보기) ===== */
+  @media (orientation: portrait) {
+    h1 { font-size: 32px; }
+    .btn { font-size: 18px; padding: 16px 30px; width: 85vw; max-width: 320px; }
+  }
+
+  /* ===== 가로가 긴 화면 (PC, 또는 모바일을 가로로 돌렸을 때) ===== */
+  @media (orientation: landscape) {
+    h1 { font-size: 48px; }
+    .btn { font-size: 22px; padding: 20px 50px; width: 320px; min-height: 64px; }
+  }
 </style>
 </head>
 <body>
