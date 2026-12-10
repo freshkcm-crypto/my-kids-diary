@@ -19,15 +19,32 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 60px 20px;
+    padding: clamp(60px, 10vh, 80px) 20px 40px;
   }
-  .main-title { font-size: 42px; font-weight: bold; color: #5a3b26; margin-bottom: 8px; }
-  .sub-title { font-size: 16px; color: #9a8873; margin-bottom: 60px; }
-  .children-wrap { display: flex; gap: 50px; flex-wrap: wrap; justify-content: center; }
+  .main-title {
+    font-size: clamp(28px, 7vw, 42px);
+    font-weight: bold;
+    color: #5a3b26;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+  .sub-title {
+    font-size: clamp(14px, 3.5vw, 16px);
+    color: #9a8873;
+    margin-bottom: clamp(30px, 8vh, 60px);
+    text-align: center;
+  }
+  .children-wrap {
+    display: flex;
+    gap: clamp(24px, 6vw, 50px);
+    flex-wrap: wrap;
+    justify-content: center;
+  }
   .child-card { text-decoration: none; text-align: center; color: #5a3b26; }
+
   .avatar-frame {
-    width: 560px;   /* 140px × 4배 */
-    height: 560px;
+    width: clamp(140px, 35vw, 220px);
+    height: clamp(140px, 35vw, 220px);
     border-radius: 50%;
     overflow: hidden;
     border: 5px solid #fff;
@@ -36,22 +53,46 @@
   }
   .avatar-frame img { width: 100%; height: 100%; object-fit: cover; }
 
-  /* 아이 추가하기 카드 */
   .add-child-card {
-    width: 560px; height: 560px;
+    width: clamp(140px, 35vw, 220px);
+    height: clamp(140px, 35vw, 220px);
     border-radius: 50%;
     border: 4px dashed #c8b8a0;
     display: flex; flex-direction: column;
     align-items: center; justify-content: center;
     cursor: pointer; color: #c8b8a0;
   }
-  .add-child-card .plus-icon { font-size: 80px; line-height: 1; }
-  .add-child-card .add-label { margin-top: 10px; font-size: 20px; }
-  .child-name { display: block; margin-top: 14px; font-size: 18px; font-weight: bold; }
+  .add-child-card .plus-icon { font-size: clamp(50px, 12vw, 80px); line-height: 1; }
+  .add-child-card .add-label { margin-top: 10px; font-size: clamp(14px, 4vw, 20px); }
+
+  .child-name {
+    display: block;
+    margin-top: 14px;
+    font-size: clamp(16px, 4vw, 18px);
+    font-weight: bold;
+  }
+
+  /* ===== "처음으로" 버튼용 공통 클래스 ===== */
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    position: fixed;
+    top: 16px; left: 16px;
+    color: #5a3b26;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: clamp(16px, 4.5vw, 18px);
+    padding: 12px 18px;
+    background: rgba(255,255,255,0.8);
+    border-radius: 8px;
+    min-height: 48px;
+    box-sizing: border-box;
+    z-index: 50;
+  }
 </style>
 </head>
 <body>
-  <a href="index.html" style="display:flex; align-items:center; color:#5a3b26; text-decoration:none; font-weight:bold; font-size:18px; padding:14px 20px; background:rgba(255,255,255,0.7); border-radius:8px; min-height:48px; box-sizing:border-box; z-index:50;">&lt; 처음으로</a>
+  <a href="index.html" class="back-btn">&lt; 처음으로</a>
   <div class="main-title">우리 아이 일기장</div>
   <div class="sub-title">아이를 선택해주세요</div>
   <div class="children-wrap" id="childrenList">불러오는 중...</div>
