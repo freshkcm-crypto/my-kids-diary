@@ -45,7 +45,11 @@
   }
   .flip-viewport { position: relative; overflow: hidden; transition: width 0.3s ease; }
   .flip-stage { position: absolute; top: 0; height: 100%; transition: left 0.3s ease; }
-  #flipbook { width: 100% !important; height: 100% !important; touch-action: pan-y; }
+
+  #flipbook {
+   touch-action: none;   /* pan-y에서 none으로 변경 — 라이브러리가 모든 터치를 직접 처리하게 함 */
+ }
+  //#flipbook { width: 100% !important; height: 100% !important; touch-action: pan-y; }//
 
   .bottom-bar {
     position: fixed; bottom: 0; left: 0; right: 0; height: 60px;
