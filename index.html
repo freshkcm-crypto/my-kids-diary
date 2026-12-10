@@ -15,21 +15,22 @@
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   font-family: "Malgun Gothic", sans-serif;
   background: linear-gradient(135deg, #fef9f0 0%, #f3e9d8 100%);
-  gap: clamp(16px, 4vw, 24px);
+  gap: clamp(20px, 5vw, 28px);
   padding: 20px;
 }
 h1 {
   color: #5a3b26;
   margin-bottom: 20px;
-  font-size: clamp(28px, 8vw, 96px);   /* 화면 크기에 따라 28px~48px 사이로 자동 조절 */
+  font-size: clamp(32px, 9vw, 48px);
   text-align: center;
 }
 .btn {
-  padding: clamp(14px, 3vw, 18px) clamp(30px, 10vw, 50px);
-  font-size: clamp(16px, 4vw, 60px);
-  border-radius: 10px;
+  padding: clamp(18px, 4vw, 22px) clamp(40px, 12vw, 60px);
+  font-size: clamp(18px, 5vw, 22px);
+  border-radius: 12px;
   border: none; cursor: pointer; text-decoration: none; display: inline-block;
-  text-align: center; width: min(80vw, 280px);
+  text-align: center; width: min(85vw, 320px);
+  min-height: 56px;
 }
 .btn-main { background: #5a3b26; color: #fff; }
 .btn-admin { background: #fff; color: #5a3b26; border: 2px solid #5a3b26; }
